@@ -401,6 +401,72 @@
       height: 100%;
       object-fit: cover;
     }
+    .cinema-audio-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-block-size: 38px;
+      min-inline-size: 38px;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 232, 240, 0.28);
+      background: rgba(9, 17, 25, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .cinema-audio-btn:hover {
+      background: rgba(15, 29, 43, 0.92);
+      border-color: rgba(94, 234, 212, 0.78);
+      color: #ffffff;
+    }
+    .cinema-audio-btn:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+    .cinema-audio-btn[data-audio="on"] {
+      background: rgba(19, 49, 49, 0.88);
+      border-color: rgba(45, 212, 191, 0.72);
+      color: #5eead4;
+    }
+    .cinema-audio-btn[data-audio="on"]:hover {
+      background: rgba(25, 66, 66, 0.94);
+      border-color: #2dd4bf;
+    }
+    .cinema-audio-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+    .cinema-audio-btn[data-audio="off"] #hero-audio-icon-on,
+    .cinema-audio-btn[data-audio="on"] #hero-audio-icon-off {
+      display: none;
+    }
+    @media (pointer: coarse) and (min-width: 681px) {
+      .cinema-audio-btn {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+        padding: 0.55rem 0.95rem;
+      }
+    }
+    @media (forced-colors: active) {
+      .cinema-audio-btn {
+        border: 1px solid ButtonText;
+        background: ButtonFace;
+        color: ButtonText;
+      }
+    }
     .cinema-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1129,6 +1195,8 @@
       .page-main { padding: 1.8rem 0.9rem 2.8rem; gap: 2.2rem; }
       .preset-strip { grid-template-columns: 1fr; }
       .viewport-stage { min-height: 250px; aspect-ratio: 4 / 3; }
+      .cinema-audio-btn { top: 0.4rem; right: 0.4rem; min-block-size: 32px; padding: 0.28rem 0.65rem; font-size: 0.75rem; gap: 0.35rem; }
+      .cinema-audio-btn svg { width: 14px; height: 14px; }
       .hud-top-left { padding: 0.42rem 0.6rem; }
       .panel { padding: 0.95rem; }
       .bench-card { padding: 0.95rem; }
@@ -1199,6 +1267,27 @@
             <source src="assets/heliostack_alps_demo.mp4" type="video/mp4" />
             Your browser does not support HTML5 video.
           </video>
+          <button
+            type="button"
+            class="cinema-audio-btn"
+            id="btn-hero-audio"
+            data-audio="off"
+            aria-controls="hero-video"
+            aria-label="Sound On for Alps showcase video"
+          >
+            <svg id="hero-audio-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+            <svg id="hero-audio-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span id="hero-audio-lbl">Sound On</span>
+          </button>
+          <span class="sr-only" id="hero-audio-status" aria-live="polite"></span>
         </div>
         <figcaption class="cinema-bar">
           <div class="cinema-meta">
@@ -3188,10 +3277,126 @@
     });
     syncThemeButton();
 
-    // Respect prefers-reduced-motion on hero video
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const hv = document.getElementById("hero-video");
-      if (hv) { hv.removeAttribute("autoplay"); hv.pause(); }
+    // Respect prefers-reduced-motion on hero video & smooth Sound On / Mute overlay toggle
+    const heroVideo = document.getElementById("hero-video");
+    const btnHeroAudio = document.getElementById("btn-hero-audio");
+    const heroAudioLbl = document.getElementById("hero-audio-lbl");
+    const heroAudioStatus = document.getElementById("hero-audio-status");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (reducedMotionQuery.matches && heroVideo) {
+      heroVideo.removeAttribute("autoplay");
+      heroVideo.pause();
+    }
+
+    if (heroVideo && btnHeroAudio) {
+      const TARGET_VOL = 0.85;
+      let audioFadeRaf = 0;
+      let fadeTarget = null;
+      let lastSetVol = TARGET_VOL;
+      let lastSetMuted = Boolean(heroVideo.muted);
+
+      function setHeroVolume(v) {
+        const clamped = Math.max(0, Math.min(1, v));
+        lastSetVol = clamped;
+        heroVideo.volume = clamped;
+      }
+
+      function setHeroMuted(m) {
+        lastSetMuted = Boolean(m);
+        heroVideo.muted = lastSetMuted;
+      }
+
+      function cancelAudioFade() {
+        if (audioFadeRaf) {
+          cancelAnimationFrame(audioFadeRaf);
+          audioFadeRaf = 0;
+        }
+        fadeTarget = null;
+      }
+
+      function syncHeroAudioButton(overrideIsOn) {
+        const isOn = typeof overrideIsOn === "boolean"
+          ? overrideIsOn
+          : (!heroVideo.muted && heroVideo.volume > 0.001);
+        btnHeroAudio.dataset.audio = isOn ? "on" : "off";
+        btnHeroAudio.setAttribute(
+          "aria-label",
+          isOn ? "Mute Alps showcase video" : "Sound On for Alps showcase video"
+        );
+        heroAudioLbl.textContent = isOn ? "Mute" : "Sound On";
+      }
+
+      function rampHeroVolume(fromVol, toVol, durationMs, onDone) {
+        if (audioFadeRaf) {
+          cancelAnimationFrame(audioFadeRaf);
+          audioFadeRaf = 0;
+        }
+        if (reducedMotionQuery.matches || durationMs <= 0) {
+          setHeroVolume(toVol);
+          fadeTarget = null;
+          if (onDone) onDone();
+          return;
+        }
+        const t0 = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - t0) / durationMs);
+          const eased = t * t * (3 - 2 * t);
+          setHeroVolume(fromVol + (toVol - fromVol) * eased);
+          if (t < 1) {
+            audioFadeRaf = requestAnimationFrame(step);
+          } else {
+            audioFadeRaf = 0;
+            fadeTarget = null;
+            if (onDone) onDone();
+          }
+        }
+        audioFadeRaf = requestAnimationFrame(step);
+      }
+
+      btnHeroAudio.addEventListener("click", () => {
+        const turningOn = heroVideo.muted || heroVideo.volume <= 0.001 || fadeTarget === "off";
+        const currentVol = heroVideo.muted ? 0.02 : heroVideo.volume;
+        cancelAudioFade();
+        if (turningOn) {
+          fadeTarget = "on";
+          setHeroVolume(reducedMotionQuery.matches ? TARGET_VOL : Math.max(0.02, currentVol));
+          setHeroMuted(false);
+          if (heroVideo.paused) {
+            const playPromise = heroVideo.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {});
+            }
+          }
+          syncHeroAudioButton(true);
+          rampHeroVolume(heroVideo.volume, TARGET_VOL, 360, () => {
+            syncHeroAudioButton();
+          });
+          if (heroAudioStatus) heroAudioStatus.textContent = "Alps showcase soundtrack on";
+        } else {
+          fadeTarget = "off";
+          syncHeroAudioButton(false);
+          rampHeroVolume(currentVol || TARGET_VOL, 0, 220, () => {
+            setHeroMuted(true);
+            setHeroVolume(TARGET_VOL);
+            syncHeroAudioButton();
+          });
+          if (heroAudioStatus) heroAudioStatus.textContent = "Alps showcase soundtrack muted";
+        }
+      });
+
+      heroVideo.addEventListener("volumechange", () => {
+        const volMatches = Math.abs(heroVideo.volume - lastSetVol) < 0.005;
+        const mutedMatches = heroVideo.muted === lastSetMuted;
+        if (volMatches && mutedMatches) return;
+        cancelAudioFade();
+        lastSetVol = heroVideo.volume;
+        lastSetMuted = heroVideo.muted;
+        syncHeroAudioButton();
+      });
+
+      setHeroVolume(TARGET_VOL);
+      syncHeroAudioButton();
     }
 
     // Copy pip command
