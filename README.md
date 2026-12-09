@@ -146,6 +146,20 @@ python openfoam/run_openfoam_pv_sweep.py
 heliostack serve --dir docs --port 8780
 ```
 
+### Quality Assurance & Acceptance Testing
+
+Every commit is verified through deterministic, offline-capable automated quality gates with zero runtime generative AI or external API dependencies:
+
+- **Unit, Coverage & Lint CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)):** Runs `ruff check` and the full `pytest --cov=heliostack` suite across Python `3.11` and `3.12` (enforcing `>=85%` branch coverage) strictly against versioned local fixtures.
+- **Deterministic Acceptance Benchmarks ([`tests/test_acceptance_benchmarks.py`](./tests/test_acceptance_benchmarks.py)):** Verifies physical invariants (finite energy waterfall, shading and bifacial monotonicity, floating-PV cooling vs. albedo trade-off, `P99 < P90 < P75 < P50` exceedance ordering, and HiGHS ESS hourly conservation `< 10^-6 kW` with round-trip loss bounds), published benchmark tolerance bounds and fixture `SHA-256` integrity (EU PVGIS v5.3, Copernicus DEM alpine horizons, `pvlib ModelChain` parity, US DOE / NREL PVDAQ #2107, EU Cyprus PHAETHON CoE, and the OpenFOAM 14 thermal surrogate), plus byte-identical `RO-Crate 1.1` + `SHA-256` bundle generation with network requests explicitly blocked.
+- **OpenFOAM 14 Containerized Smoke CI ([`.github/workflows/openfoam-ci.yml`](./.github/workflows/openfoam-ci.yml) & [`openfoam/Dockerfile`](./openfoam/Dockerfile)):** Checks the reproducible `ubuntu:24.04` OpenFOAM 14 container definition, runs `openfoam/run_openfoam_pv_sweep.py --native --smoke`, and validates clean mesh checks (`6,044` smoke cells), finite positive convective heat transfer (`h_conv_total_w_m2k > 0`), and immutable cached surrogate outputs.
+
+```bash
+ruff check .
+pytest -q
+pytest tests/test_acceptance_benchmarks.py -v
+```
+
 ---
 
 ## Author & Verified Open-Science Track Record
