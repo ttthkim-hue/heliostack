@@ -45,6 +45,18 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _sha256_text_variants(path: Path) -> set[str]:
+    """Return SHA-256 digests for raw, LF, and CRLF line-ending forms of a text fixture."""
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    return {
+        hashlib.sha256(raw).hexdigest(),
+        hashlib.sha256(lf).hexdigest(),
+        hashlib.sha256(crlf).hexdigest(),
+    }
+
+
 def _is_sha256_hex(digest: str) -> bool:
     return len(digest) == 64 and all(ch in "0123456789abcdef" for ch in digest)
 
@@ -148,7 +160,7 @@ def test_pvgis_benchmark_summary_bounds_and_offline_reproduction(
     for site in sites_by_id.values():
         tmy_path = WEATHER_DIR / f"pvgis_tmy_{site['latitude']:.4f}_{site['longitude']:.4f}.json"
         assert tmy_path.is_file()
-        assert _sha256_file(tmy_path) == site["tmy_sha256"]
+        assert site["tmy_sha256"] in _sha256_text_variants(tmy_path)
         assert abs(site["poa_delta_pct"]) <= 3.5
         assert abs(site["pvcalc_delta_pct"]) <= 6.5
         assert 0.80 <= site["land_pr"] <= 0.93
@@ -252,13 +264,16 @@ def test_alpine_horizon_and_modelchain_parity_bounds(
         assert len(row["loss_tree_12_steps"]) == 12
 
 
-def test_pvdaq_and_phaethon_field_telemetry_acceptance_bounds() -> None:
+def test_pvdaq_and_phaethon_field_telemetry_acceptance_bounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _block_network(monkeypatch)
     phase2 = json.loads((RESULTS_DIR / "phase2_validation_v02.json").read_text(encoding="utf-8"))
     phase3 = json.loads((RESULTS_DIR / "phase3_validation_v03.json").read_text(encoding="utf-8"))
 
     # US DOE / NREL PVDAQ #2107 fixture integrity and summary acceptance bounds
     pvdaq = phase2["pillar_b_pvdaq_2107_field"]
-    assert _sha256_file(PVDAQ_CSV) == pvdaq["data_provenance"]["hourly_csv_sha256"]
+    assert pvdaq["data_provenance"]["hourly_csv_sha256"] in _sha256_text_variants(PVDAQ_CSV)
     assert pvdaq["valid_operating_hours"] == 3255
     for mode in ("open_rack", "convective_land"):
         stats = pvdaq["models"][mode]
@@ -268,7 +283,7 @@ def test_pvdaq_and_phaethon_field_telemetry_acceptance_bounds() -> None:
 
     # EU Cyprus PHAETHON CoE fixture integrity, live offline replay, and acceptance bounds
     cy_ref = phase3["eu_cyprus_field_validation"]
-    assert _sha256_file(CYPRUS_CSV) == cy_ref["data_provenance"]["hourly_csv_sha256"]
+    assert cy_ref["data_provenance"]["hourly_csv_sha256"] in _sha256_text_variants(CYPRUS_CSV)
     cy_live = evaluate_eu_cyprus_validation(load_cyprus_telemetry_csv(CYPRUS_CSV))
     assert cy_live["valid_operating_hours"] == cy_ref["valid_operating_hours"] == 3935
 
@@ -289,7 +304,9 @@ def test_pvdaq_and_phaethon_field_telemetry_acceptance_bounds() -> None:
 
 
 def test_openfoam14_surrogate_integrity_and_heat_transfer_bounds() -> None:
-    assert FIXTURE_SURROGATE.read_bytes() == PACKAGE_SURROGATE.read_bytes()
+    assert FIXTURE_SURROGATE.read_bytes().replace(b"\r\n", b"\n") == PACKAGE_SURROGATE.read_bytes().replace(
+        b"\r\n", b"\n"
+    )
     surrogate = load_openfoam_surrogate(FIXTURE_SURROGATE)
     phase3 = json.loads((RESULTS_DIR / "phase3_validation_v03.json").read_text(encoding="utf-8"))
     assert surrogate == phase3["openfoam14_thermal_surrogate"]
