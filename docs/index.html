@@ -3,455 +3,1961 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HelioStack v0.3.2 — Open-Source Solar PV, OpenFOAM CFD, Terrain &amp; ESS Workbench</title>
-  <meta name="description" content="Open-source AGPL-3.0 Python &amp; OpenFOAM solar PV, 3D shading, Copernicus DEM horizon, thermal CFD, and HiGHS LiFePO4 ESS workbench with 0% runtime generative AI." />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("heliostack-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>HelioStack v0.3.2 | Open-Source Solar PV, 3D Shading, OpenFOAM CFD &amp; ESS Workbench</title>
+  <meta name="description" content="Open-source AGPL-3.0 Python &amp; OpenFOAM solar PV, interactive 3D shading, Copernicus DEM horizon, thermal CFD, and HiGHS LiFePO4 ESS workbench with 0% runtime generative AI." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ttthkim-hue.github.io/heliostack/" />
-  <meta property="og:title" content="HelioStack v0.3.2 — Open-Source Solar PV, OpenFOAM CFD &amp; ESS Workbench" />
-  <meta property="og:description" content="Deterministic AGPL-3.0 workbench validated against EU PVGIS Alps (MAE 1.57 deg), EU Cyprus 1-yr telemetry (R2=0.9887), US DOE 892.8 kWp PVDAQ (R2=0.9101), and OpenFOAM 14 28-deg RANS CFD." />
-  <meta property="og:image" content="https://ttthkim-hue.github.io/heliostack/assets/heliostack_social_preview.png" />
+  <meta property="og:title" content="HelioStack v0.3.2 | Open-Source Solar PV, 3D Shading, OpenFOAM CFD &amp; ESS Workbench" />
+  <meta property="og:description" content="Deterministic AGPL-3.0 workbench validated against EU PVGIS v5.3, Copernicus Alps (MAE 1.57 deg), EU Cyprus 1-yr telemetry (R2=0.9887), US DOE PVDAQ #2107 (R2=0.9101), and OpenFOAM 14 CFD." />
+  <meta property="og:image" content="https://ttthkim-hue.github.io/heliostack/assets/heliostack_alps_poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="HelioStack v0.3.2 — Open-Source Solar PV, OpenFOAM CFD &amp; ESS Workbench" />
-  <meta name="twitter:description" content="Breaking solar PV + ESS engineering out of closed silos for citizens &amp; researchers: pip install heliostack | OpenFOAM 14 CFD | Copernicus DEM | 0% runtime AI." />
-  <meta name="twitter:image" content="https://ttthkim-hue.github.io/heliostack/assets/heliostack_social_preview.png" />
+  <meta name="twitter:title" content="HelioStack v0.3.2 | Open-Source Solar PV, 3D Shading, OpenFOAM CFD &amp; ESS Workbench" />
+  <meta name="twitter:description" content="Open-source solar PV + 3D shading + OpenFOAM 14 CFD + HiGHS LiFePO4 ESS workbench: pip install heliostack | AGPL-3.0 | 0% runtime AI." />
+  <meta name="twitter:image" content="https://ttthkim-hue.github.io/heliostack/assets/heliostack_alps_poster.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --ink: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --warn: #d97706;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color-scheme: light dark;
+      --bg-light: #f6f8fb;
+      --bg-dark: #0a1017;
+      --surface-light: #ffffff;
+      --surface-dark: #111a24;
+      --surface-alt-light: #edf2f7;
+      --surface-alt-dark: #172330;
+      --ink-light: #0f172a;
+      --ink-dark: #edf2f7;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #dce4ee;
+      --border-dark: #243447;
+      --accent-light: #0f766e;
+      --accent-dark: #2dd4bf;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #042f2e;
+      --accent-soft-light: #e6faf6;
+      --accent-soft-dark: #112d2c;
+      --solar-light: #c26d06;
+      --solar-dark: #fbbf24;
+      --water-light: #0369a1;
+      --water-dark: #38bdf8;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --solar: var(--solar-light);
+      --water: var(--water-light);
+      --danger: var(--danger-light);
+
+      --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --text-heading: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+      --text-body: 0.96875rem;
+      --text-sm: 0.84375rem;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px -24px rgba(10, 16, 23, 0.28);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      accent-color: var(--accent);
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1rem 3.5rem; }
-    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.6rem 1.8rem; margin-bottom: 1.25rem; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.7rem; }
-    .badge { font-size: 0.76rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-    .badge.gray { background: var(--surface-alt); color: var(--muted); }
-    h1 { margin: 0 0 0.4rem; font-size: 1.75rem; letter-spacing: -0.02em; }
-    p.lead { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 78ch; }
-    .workspace { display: grid; grid-template-columns: 310px 1fr; gap: 1rem; margin-bottom: 1.25rem; }
-    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; }
-    .panel h2 { margin: 0 0 0.85rem; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45rem; }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --ink: var(--ink-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --solar: var(--solar-dark);
+        --water: var(--water-dark);
+        --danger: var(--danger-dark);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 24px 56px -22px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --solar: light-dark(var(--solar-light), var(--solar-dark));
+        --water: light-dark(var(--water-light), var(--water-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-alt: var(--surface-alt-dark);
+      --ink: var(--ink-dark);
+      --muted: var(--muted-dark);
+      --border: var(--border-dark);
+      --accent: var(--accent-dark);
+      --accent-ink: var(--accent-ink-dark);
+      --accent-soft: var(--accent-soft-dark);
+      --solar: var(--solar-dark);
+      --water: var(--water-dark);
+      --danger: var(--danger-dark);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --solar: var(--solar-light);
+      --water: var(--water-light);
+      --danger: var(--danger-light);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: clip;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .sr-only {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .topbar.scrolled {
+      border-bottom-color: var(--border);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--muted); transition: color 150ms var(--ease); white-space: nowrap; }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 36px;
+      padding: 0 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .icon-btn:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* Hero Section bleeding from y=0 */
+    .hero-wrap {
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, color-mix(in srgb, var(--solar) 11%, transparent), transparent 60%);
+      padding: 1.45rem 1.25rem 2.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .hero-head {
+      text-align: center;
+      max-width: 920px;
+      margin: 0 auto 1.25rem;
+    }
+    .hero-head h1 {
+      margin: 0 0 0.65rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 1.35rem + 2.75vw, 3.55rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .hero-sub {
+      margin: 0 auto 1.05rem;
+      max-width: 64ch;
+      color: var(--muted);
+      font-size: var(--text-body);
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.65rem 1.3rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: var(--text-body);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease), opacity 160ms var(--ease);
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; text-decoration: none; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .btn-secondary:hover { border-color: var(--accent); text-decoration: none; }
+    .pip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: border-color 150ms var(--ease);
+    }
+    .pip-chip:hover { border-color: var(--accent); }
+    .pip-copy-state { color: var(--accent); font-family: var(--font-sans); font-weight: 600; }
+
+    /* Interactive Provenance Links (Requested v0.3.2 Badges) */
+    .badge-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .badge-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .badge-link:hover { border-color: var(--accent); color: var(--ink); text-decoration: none; }
+    .badge-link strong { color: var(--ink); font-weight: 600; }
+    .badge-link.accent { border-color: color-mix(in srgb, var(--accent) 42%, var(--border)); background: var(--accent-soft); color: var(--accent); }
+    .badge-link.accent strong { color: var(--accent); }
+
+    /* Cinematic Video Stage (forced dark frame per Modern Web Guidance component-specific theme) */
+    .cinema-stage {
+      color-scheme: only dark;
+      background: #0d1620;
+      color: #edf2f7;
+      border: 1px solid #223244;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .cinema-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #091119;
+    }
+    .cinema-media video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cinema-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.78rem 1.1rem;
+      border-top: 1px solid #1e2d3d;
+      background: #101b26;
+      font-size: var(--text-sm);
+    }
+    .cinema-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      color: #cbd5e1;
+    }
+    .cinema-meta strong { color: #f8fafc; }
+    .cinema-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #2dd4bf66;
+      background: #133131;
+      color: #5eead4;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .cinema-btn:hover { background: #194242; border-color: #2dd4bf; }
+
+    /* Page Sections */
+    .page-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2.8rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3.4rem;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .section-head p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      max-width: 64ch;
+    }
+
+    /* Segmented Preset Bar */
+    .preset-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.55rem;
+      padding: 0.4rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.15rem;
+    }
+    .preset-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.12rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .preset-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .preset-tab[aria-pressed="true"] {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .preset-name { font-size: var(--text-sm); font-weight: 700; color: inherit; }
+    .preset-spec { font-size: 0.8125rem; color: var(--muted); }
+    .preset-tab[aria-pressed="true"] .preset-spec { color: var(--accent); font-weight: 600; }
+
+    /* Workbench Layout with Container Queries */
+    .workbench-shell {
+      container-type: inline-size;
+      container-name: workbench;
+    }
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 325px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+    @container workbench (max-width: 920px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+      .preset-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .panel-title {
+      margin: 0 0 0.9rem;
+      font-size: var(--text-body);
+      font-weight: 700;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Controls */
     .ctrl { margin-bottom: 0.85rem; }
-    .ctrl label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.28rem; }
-    .ctrl select, .ctrl input[type="range"] { width: 100%; }
-    .ctrl select { padding: 0.45rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 0.88rem; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.85rem; }
-    .kpi .val { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-    .kpi .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
-    .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1rem; }
-    @media (max-width: 680px) { .viz-grid { grid-template-columns: 1fr; } }
-    .subcard { border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; background: #fff; }
-    .subcard h3 { margin: 0 0 0.55rem; font-size: 0.9rem; color: var(--ink); }
-    .wf-row { display: grid; grid-template-columns: 135px 1fr 68px; align-items: center; gap: 0.45rem; font-size: 0.79rem; margin-bottom: 0.35rem; }
-    .bar-track { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
-    .bar-fill.loss { background: var(--warn); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.5rem; }
-    th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border); }
-    th { background: var(--surface-alt); font-weight: 600; }
-    .note { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
-    .preset-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
-    @media (max-width: 820px) { .preset-bar { grid-template-columns: 1fr; } }
-    .preset-btn {
-      text-align: left; background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 0.85rem 1rem; cursor: pointer; font-family: inherit;
-      color: var(--ink); transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    .ctrl-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--ink);
     }
-    .preset-btn:hover { border-color: var(--accent); }
-    .preset-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .preset-btn.active { border-color: var(--accent); background: #f0fdfa; box-shadow: 0 0 0 1px var(--accent); }
-    .preset-top { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; margin-bottom: 0.25rem; }
-    .preset-title { font-size: 0.9rem; font-weight: 700; color: var(--ink); }
-    .preset-tag { font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.52rem; border-radius: 999px; background: var(--surface-alt); color: var(--muted); white-space: nowrap; }
-    .preset-btn.active .preset-tag { background: var(--accent-soft); color: var(--accent); }
-    .preset-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .ctrl select,
+    .ctrl input[type="number"] {
+      width: 100%;
+      min-height: 38px;
+      padding: 0.42rem 0.62rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
+    }
+    .ctrl input[type="range"] {
+      width: 100%;
+      margin: 0.15rem 0;
+      cursor: pointer;
+    }
+
+    /* Modern Web Guidance fallback for older browsers without accent-color */
+    @supports not (accent-color: auto) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-top: -5px;
+      }
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.25rem;
+      padding: 0.22rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .seg-toggle button {
+      min-height: 34px;
+      padding: 0.3rem 0.4rem;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .seg-toggle button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .seg-toggle button[data-mode="floating_pv"][aria-pressed="true"] {
+      color: var(--water);
+    }
+
+    .season-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      margin-top: 0.35rem;
+    }
+    .season-btn {
+      min-height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .season-btn:hover, .season-btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .ctrl-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .play-btn {
+      flex-shrink: 0;
+      min-height: 32px;
+      padding: 0 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .play-btn:hover { border-color: var(--accent); }
+    .play-btn.playing { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* Interactive 3D Viewport (forced dark telemetry frame) */
+    .viewport-card {
+      color-scheme: only dark;
+      position: relative;
+      background: #0c141e;
+      color: #edf2f7;
+      border: 1px solid #223244;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .viewport-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 340px;
+      background: #0a121b;
+      cursor: grab;
+      touch-action: none;
+    }
+    .viewport-stage:active { cursor: grabbing; }
+    #canvas-iso, #webgl-mount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #webgl-mount { opacity: 0; pointer-events: none; transition: opacity 220ms var(--ease); }
+    .viewport-stage.webgl-active #webgl-mount { opacity: 1; pointer-events: auto; }
+    .viewport-stage.webgl-active #canvas-iso { opacity: 0; pointer-events: none; }
+
+    .hud-top-left {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 6;
+      background: rgba(13, 22, 32, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 0.55rem 0.78rem;
+      pointer-events: none;
+      max-width: calc(100% - 1.5rem);
+    }
+    .hud-site {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.25rem;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      display: inline-block;
+    }
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .hud-metrics strong { color: #2dd4bf; font-weight: 600; }
+    .hud-metrics .warm { color: #fbbf24; }
+    .hud-metrics .cool { color: #38bdf8; }
+
+    .hud-top-right {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .hud-btn {
+      padding: 0.32rem 0.62rem;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: #162433;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .hud-btn:hover { border-color: #2dd4bf; background: #193b3b; }
+
+    .viewport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      border-top: 1px solid #1e2d3d;
+      background: #101b26;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .viewport-bar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .vp-sep { color: #475569; }
+
+    /* Scale banner & KPI Strip */
     .scale-banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 0.45rem; padding: 0.55rem 0.8rem; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--surface-alt);
-      margin-bottom: 0.85rem; font-size: 0.79rem; color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-bottom: 0.95rem;
     }
-    .scale-banner.citizen { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
-    .scale-pill { font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.52rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--accent); white-space: nowrap; }
+    .scale-banner strong { color: var(--ink); }
+    .scale-banner.citizen {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.72rem 0.85rem;
+    }
+    .kpi-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .kpi-val.cool { color: var(--water); }
+    .kpi-val.solar { color: var(--solar); }
+    .kpi-lbl {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Analytics Charts inside Workbench */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 0.95rem;
+      margin-bottom: 0.95rem;
+    }
+    @container workbench (max-width: 720px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .sub-block {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.9rem;
+      background: var(--bg);
+      min-width: 0;
+    }
+    .sub-block h3 {
+      margin: 0 0 0.6rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .lg-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 0.28rem;
+      vertical-align: -1px;
+    }
+
+    /* Waterfall rows */
+    .wf-row {
+      display: grid;
+      grid-template-columns: 122px 1fr 58px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      margin-bottom: 0.42rem;
+    }
+    .wf-row span:last-child { text-align: right; font-family: var(--font-mono); font-weight: 600; }
+    .bar-track {
+      height: 9px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .bar-fill.loss { background: var(--solar); }
+    .bar-fill.water { background: var(--water); }
+
+    /* Benchmark Summary Grid */
+    .bench-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1.3rem;
+    }
+    @media (max-width: 1040px) { .bench-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .bench-cards { grid-template-columns: 1fr; } }
+
+    .bench-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .bench-card h3 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .bench-stat {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin: 0.25rem 0;
+    }
+    .bench-desc {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+    }
+    .mini-bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 72px;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .mini-bar-row strong { color: var(--ink); text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    .viz-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 780px) { .viz-two { grid-template-columns: 1fr; } }
+
     .table-wrap { overflow-x: auto; }
-    tr.row-active { background: #f0fdfa; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    tr.row-active { background: var(--accent-soft); }
+    .note { font-size: var(--text-sm); color: var(--muted); margin: 0.65rem 0 0; }
+
+    /* RO-Crate Audit Preview */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .audit-grid { grid-template-columns: 1fr; } }
+
+    .code-shell {
+      color-scheme: only dark;
+      background: #0d1620;
+      color: #e2e8f0;
+      border: 1px solid #223244;
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .code-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid #1e2d3d;
+      background: #111d29;
+    }
+    .code-tabs { display: flex; gap: 0.35rem; }
+    .code-tab {
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .code-tab[aria-selected="true"] {
+      background: #1a2c3d;
+      border-color: #2dd4bf66;
+      color: #5eead4;
+    }
+    .code-actions { display: flex; gap: 0.4rem; }
+    .code-btn {
+      padding: 0.3rem 0.62rem;
+      border-radius: 6px;
+      border: 1px solid #2b3f54;
+      background: #162433;
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .code-btn:hover { border-color: #2dd4bf; }
+    .code-pre {
+      margin: 0;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 390px;
+      color: #dbe7f3;
+    }
+
+    .audit-list {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .audit-list li {
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: var(--text-sm);
+    }
+    .audit-list strong { display: block; color: var(--ink); margin-bottom: 0.12rem; }
+    .audit-list span { color: var(--muted); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.8rem 1.25rem;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.15rem; }
+
+    /* Mobile refinement */
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .hero-wrap { padding: 1.25rem 0.9rem 2rem; }
+      .page-main { padding: 1.8rem 0.9rem 2.8rem; gap: 2.2rem; }
+      .preset-strip { grid-template-columns: 1fr; }
+      .viewport-stage { min-height: 250px; aspect-ratio: 4 / 3; }
+      .hud-top-left { padding: 0.42rem 0.6rem; }
+      .panel { padding: 0.95rem; }
+      .bench-card { padding: 0.95rem; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div class="badges">
-        <span class="badge">HelioStack v0.3.2 (AGPL-3.0)</span>
-        <span class="badge">0% Generative AI at Runtime</span>
-        <span class="badge gray">OpenFOAM 14 28&deg; CFD</span>
-        <span class="badge gray">EU Cyprus &amp; US PVDAQ Validated</span>
-        <span class="badge gray">Copernicus DEM &amp; PVGIS v5.3</span>
-        <span class="badge gray">RO-Crate 1.1 + SHA-256</span>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="var(--solar)" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>HelioStack</span>
+        <span class="brand-ver">v0.3.2</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#workbench">3D Workbench</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#audit">RO-Crate Audit</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle color theme">
+          <span id="theme-icon" aria-hidden="true">&#9788;</span>
+          <span id="theme-lbl">Theme</span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ttthkim-hue/heliostack" target="_blank" rel="noopener">GitHub</a>
       </div>
-      <h1>HelioStack — Open-Source Solar PV, 3D Shading &amp; ESS Workbench</h1>
-      <p class="lead">
-        Zero-dependency open alternative to closed Windows solar tools (PVsyst, PV*SOL, HOMER Pro, HelioScope).
-        Explore real 8,760-hour European Commission PVGIS v5.3 cross-validation, 3D obstacle shading, land vs.
-        Floating-PV thermal physics, and HiGHS LiFePO4 curtailment recovery offline in your browser.
-      </p>
-    </header>
-
-    <section class="preset-bar" role="group" aria-label="Scale Mode Preset Bar">
-      <button type="button" class="preset-btn active" id="preset-research" data-scale="research" aria-pressed="true">
-        <div class="preset-top">
-          <span class="preset-title">Research / Commercial Baseline</span>
-          <span class="preset-tag">100 kWp &middot; Default</span>
-        </div>
-        <div class="preset-sub">0&ndash;300 kWh ESS &middot; Preserves exact verified EU PVGIS, OpenFOAM 14, Cyprus &amp; PVDAQ numbers</div>
-      </button>
-      <button type="button" class="preset-btn" id="preset-balcony" data-scale="balcony" aria-pressed="false">
-        <div class="preset-top">
-          <span class="preset-title">Citizen Balcony Solar</span>
-          <span class="preset-tag">0.8 kWp + 2 kWh</span>
-        </div>
-        <div class="preset-sub">EU Balkonkraftwerk micro-inverter &amp; LiFePO4 sizing (0&ndash;5 kWh ESS, local browser math)</div>
-      </button>
-      <button type="button" class="preset-btn" id="preset-rooftop" data-scale="rooftop" aria-pressed="false">
-        <div class="preset-top">
-          <span class="preset-title">Home Rooftop / Community</span>
-          <span class="preset-tag">6 kWp + 10 kWh</span>
-        </div>
-        <div class="preset-sub">Household &amp; energy-cooperative PV + LiFePO4 dispatch (0&ndash;30 kWh ESS)</div>
-      </button>
-    </section>
-
-    <div class="workspace">
-      <aside class="panel">
-        <h2>Interactive Scenario Controls</h2>
-        <div class="ctrl">
-          <label for="sel-site">Location (EU PVGIS / 2m LiDAR)</label>
-          <select id="sel-site">
-            <option value="amsterdam">Amsterdam, Netherlands (52.37N, 4.90E)</option>
-            <option value="munich">Munich, Germany (48.14N, 11.58E)</option>
-            <option value="seville">Seville, Spain (37.39N, 5.98W)</option>
-            <option value="busan">Busan, South Korea (35.18N, 129.08E)</option>
-            <option value="findeln">Findeln Alpine Bench, CH (2,337m, 2m LiDAR)</option>
-            <option value="zermatt">Zermatt Valley Floor, CH (1,603m, Terrain Shade)</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label for="inp-kwp">Plant Capacity (kWp DC) <span id="lbl-kwp">100 kWp</span></label>
-          <input id="inp-kwp" type="number" min="0.5" max="10000" step="0.1" value="100" style="width:100%;padding:0.42rem;border:1px solid var(--border);border-radius:8px;font-size:0.88rem;" />
-        </div>
-        <div class="ctrl">
-          <label for="sel-mode">Mounting &amp; Thermal Physics</label>
-          <select id="sel-mode">
-            <option value="open_rack">Land Open-Rack (Albedo 0.20)</option>
-            <option value="floating_pv">Floating PV — Water Cooled (Albedo 0.08)</option>
-            <option value="convective_land">Convective Land — Wind-Angle Model</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label for="rng-tilt">Array Tilt <span id="lbl-tilt">35 deg</span></label>
-          <input id="rng-tilt" type="range" min="10" max="60" step="1" value="35" />
-        </div>
-        <div class="ctrl">
-          <label for="rng-az">Array Azimuth (180&deg;=S) <span id="lbl-az">180 deg</span></label>
-          <input id="rng-az" type="range" min="90" max="270" step="5" value="180" />
-        </div>
-        <div class="ctrl">
-          <label for="rng-obs">3D Obstacle Height <span id="lbl-obs">0.0 m</span></label>
-          <input id="rng-obs" type="range" min="0" max="15" step="0.5" value="0" />
-        </div>
-        <div class="ctrl">
-          <label for="rng-cap"><span id="lbl-cap-text">Grid Export Cap</span> <span id="lbl-cap">65%</span></label>
-          <input id="rng-cap" type="range" min="50" max="100" step="5" value="65" />
-        </div>
-        <div class="ctrl">
-          <label for="rng-ess"><span id="lbl-ess-text">LiFePO4 ESS Size</span> <span id="lbl-ess">200 kWh</span></label>
-          <input id="rng-ess" type="range" min="0" max="300" step="50" value="200" />
-        </div>
-        <p class="note" id="ctrl-note">
-          Baseline 100 kWp DC plant calibrated with 550 W bifacial single-diode (.PAN) and 250 kW inverter (.OND) physics.
-        </p>
-      </aside>
-
-      <main class="panel">
-        <h2 id="main-heading">Bankable Yield, Shading &amp; Dispatch Summary</h2>
-        <div class="scale-banner" id="scale-banner"></div>
-        <div class="kpi-grid" id="kpis"></div>
-
-        <div class="viz-grid">
-          <div class="subcard">
-            <h3>3D Array &amp; Obstacle Shadow Projection</h3>
-            <svg id="svg-3d" viewBox="0 0 360 195" width="100%" aria-label="3D array shadow diagram"></svg>
-          </div>
-          <div class="subcard">
-            <h3>PVsyst-Style Loss Waterfall</h3>
-            <div id="waterfall"></div>
-          </div>
-        </div>
-
-        <div class="subcard">
-          <h3 id="monthly-heading">Monthly AC Yield &amp; Recovered Curtailment (kWh)</h3>
-          <svg id="svg-monthly" viewBox="0 0 680 185" width="100%" aria-label="Monthly yield chart"></svg>
-        </div>
-      </main>
     </div>
+  </header>
 
-    <section class="panel">
-      <h2 id="bm-heading">Observed 4-Site EU PVGIS v5.3 Cross-Validation Matrix (`v0.1.0` Verified Offline)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead id="bm-head">
-            <tr>
-              <th>Site (DB)</th>
-              <th>PVcalc Tilt POA vs HS</th>
-              <th>PVcalc vs HS Mono Yield</th>
-              <th>Land Bifacial (PR)</th>
-              <th>Floating PV Cooling</th>
-              <th>3D Obstacle Shade</th>
-              <th>ESS Curtailment Recovery (LP Time)</th>
-            </tr>
-          </thead>
-          <tbody id="bm-body"></tbody>
-        </table>
-      </div>
-      <p class="note" id="bm-note">
-        Notice full physics honesty: Floating PV delivers -3.59 to -5.77 &deg;C daytime cooling (+1.53% to +2.30% pure thermal gain),
-        while dark water albedo (0.08 vs land 0.20) trades off rear-side bifacial bounce—yielding +0.38% net gain in hot Seville and -0.22% to -0.68% in cooler climates.
-      </p>
-    </section>
-
-    <section class="panel" style="margin-top:1.25rem;">
-      <h2>Phase 2 Validation (`v0.2.0`): Copernicus DEM Terrain, US DOE Field Meter &amp; ModelChain Parity</h2>
-      <div class="viz-grid">
-        <div class="subcard">
-          <h3>Pillar A: Zermatt Alpine Horizon Profile (Copernicus DEM vs EU PVGIS)</h3>
-          <svg id="svg-horizon" viewBox="0 0 360 175" width="100%" aria-label="Zermatt horizon profile"></svg>
-          <p class="note">
-            Innsbruck (-2.13% vs PVcalc -1.53%), Bolzano (-4.88% vs -4.86%), Zermatt (-15.72% vs -13.99%). MAE 1.25&ndash;1.57 deg across Alpine valleys.
-          </p>
+  <section class="hero-wrap" id="top">
+    <div class="hero-inner">
+      <div class="hero-head">
+        <h1>Open-source solar PV, 3D shading and thermal CFD workbench</h1>
+        <p class="hero-sub">
+          Deterministic Python, OpenFOAM 14, Copernicus DEM horizon, and HiGHS LiFePO4 dispatch running offline or in your browser with zero runtime generative AI.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn-primary" href="#workbench">Try 3D Workbench</a>
+          <a class="btn-secondary" href="https://github.com/ttthkim-hue/heliostack" target="_blank" rel="noopener">GitHub Repository</a>
+          <a class="btn-secondary" href="https://pypi.org/project/heliostack/" target="_blank" rel="noopener">PyPI Package</a>
+          <button type="button" class="pip-chip" id="btn-copy-pip" title="Copy pip install command">
+            <span>pip install heliostack</span>
+            <span class="pip-copy-state" id="pip-state">Copy</span>
+          </button>
         </div>
-        <div class="subcard">
-          <h3>Pillar B: Real 892.8 kWp Plant (PVDAQ #2107, Jan&ndash;Nov 2024)</h3>
-          <svg id="svg-pvdaq" viewBox="0 0 360 175" width="100%" aria-label="PVDAQ 2107 monthly validation"></svg>
-          <p class="note">
-            3,255 valid operating hours: Measured <strong>1,221.3 MWh</strong> vs Modeled <strong>1,267.8 MWh</strong> (MBE +3.81%, nRMSE 6.79%, R&sup2; 0.9101).
-          </p>
+        <div class="badge-links" aria-label="Release verification links">
+          <a class="badge-link accent" href="https://github.com/ttthkim-hue/heliostack/blob/main/LICENSE" target="_blank" rel="noopener"><strong>v0.3.2</strong> AGPL-3.0</a>
+          <a class="badge-link" href="https://pypi.org/project/heliostack/" target="_blank" rel="noopener"><strong>PyPI</strong> heliostack 0.3.2</a>
+          <a class="badge-link" href="https://doi.org/10.5281/zenodo.24491741" target="_blank" rel="noopener"><strong>Zenodo DOI</strong> 10.5281/zenodo.24491741</a>
+          <a class="badge-link" href="https://github.com/ttthkim-hue/heliostack/actions/workflows/openfoam-ci.yml" target="_blank" rel="noopener"><strong>OpenFOAM 14 CI</strong> Verified</a>
+          <a class="badge-link" href="https://github.com/ttthkim-hue/heliostack/blob/main/AI_DISCLOSURE.md" target="_blank" rel="noopener"><strong>0%</strong> Runtime GenAI</a>
         </div>
       </div>
 
-      <h3 style="margin:0.8rem 0 0.45rem;font-size:0.95rem;">Pillar C: Canonical pvlib ModelChain Parity &amp; 12-Step PVsyst Loss Tree (99.0 kWp)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Site</th>
-            <th>pvlib ModelChain</th>
-            <th>HelioStack v0.2</th>
-            <th>Delta</th>
-            <th>Perez Gain</th>
-            <th>IAM Loss</th>
-            <th>Thermal Loss</th>
-            <th>Inverter (.OND)</th>
-            <th>P90 Yield</th>
-          </tr>
-        </thead>
-        <tbody id="p2-body"></tbody>
-      </table>
-    </section>
-
-    <section class="panel" style="margin-top:1.25rem;">
-      <h2>Phase 3 Validation (v0.3.2): OpenFOAM 14 28&deg; Tilted CFD, EU Cyprus 1-Yr Field &amp; v1.0 Roadmap</h2>
-      <div class="viz-grid">
-        <div class="subcard">
-          <h3>OpenFOAM 14 28&deg; PV Heat Transfer (Land vs Floating PV)</h3>
-          <svg id="svg-openfoam" viewBox="0 0 360 175" width="100%" aria-label="OpenFOAM 14 heat transfer"></svg>
-          <p class="note">
-            Steady kOmegaSST + asymmetric sky/surface radiation: Land U0=22.56, U1=5.00 vs Floating PV U0=26.89, U1=5.36.
-          </p>
+      <figure class="cinema-stage">
+        <div class="cinema-media">
+          <video id="hero-video" poster="assets/heliostack_alps_poster.jpg" muted autoplay loop playsinline controls preload="metadata">
+            <source src="assets/heliostack_alps_demo.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
         </div>
-        <div class="subcard">
-          <h3>EU Cyprus PHAETHON Testbed (8,784 hrs, Jun 2015&ndash;May 2016)</h3>
-          <svg id="svg-cyprus" viewBox="0 0 360 175" width="100%" aria-label="EU Cyprus monthly DC yield"></svg>
-          <p class="note">
-            open_rack Tmod RMSE <strong>2.18 &deg;C</strong> (R&sup2; 0.9705) | pure OpenFOAM 14 Tmod RMSE <strong>4.19 &deg;C</strong> (R&sup2; 0.8906), DC R&sup2; 0.9835&ndash;0.9887.
-          </p>
+        <figcaption class="cinema-bar">
+          <div class="cinema-meta">
+            <strong>Findeln Alpine Bench (2,337 m) · 5.0 MWp Full-Day Solar Timelapse</strong>
+            <span>swisstopo 2m LiDAR + Copernicus GLO-30 · Peak 4,950 kW · Daily 40.4 MWh</span>
+          </div>
+          <button type="button" class="cinema-btn" id="btn-load-alps">Load Findeln 5 MWp in 3D Workbench</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <main class="page-main">
+    <!-- SECTION 1: INTERACTIVE 3D WORKBENCH -->
+    <section id="workbench" aria-labelledby="workbench-title">
+      <div class="section-head">
+        <div>
+          <h2 id="workbench-title">Interactive 3D PV, shading and ESS workbench</h2>
+          <p>Orbit the live 3D array, scrub solar time and season, compare Land open-rack against water-cooled Floating PV, and inspect HiGHS LiFePO4 curtailment recovery offline.</p>
         </div>
       </div>
 
-      <h3 style="margin:0.8rem 0 0.45rem;font-size:0.95rem;">Open-Source Engineering Scope: Verified Baseline (v0.3.2, AGPL-3.0) vs Planned Milestones (v1.0)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Milestone</th>
-            <th>Current Verified Baseline (v0.3.2)</th>
-            <th>Planned Open-Source Deliverable (v1.0, AGPL-3.0)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>M1</strong></td><td>3D rigid box rays &amp; uniform string</td><td>Arbitrary CAD obstacles, bypass-diode partial-shade I-V curves &amp; trackers</td></tr>
-          <tr><td><strong>M2 (Flagship)</strong></td><td>2D single tilted panel OpenFOAM 14 + Churchill-Chu</td><td>Full 3D multi-row turbulent CHT OpenFOAM atlas (BIPV, agrivoltaics &amp; waves) + academic benchmark pack</td></tr>
-          <tr><td><strong>M3</strong></td><td>1-yr HiGHS curtailment LP &amp; 4.4% P90</td><td>25-yr stochastic Monte-Carlo bankability, SEI battery aging &amp; ENTSO-E MILP</td></tr>
-          <tr><td><strong>M4</strong></td><td>Local Python CLI &amp; static HTML preview</td><td>In-browser WebAssembly/WebGL CAD, open `.PAN`/`.OND` DB, Debian/Nix &amp; WCAG audit</td></tr>
-        </tbody>
-      </table>
+      <div class="preset-strip" role="group" aria-label="Plant scenario presets">
+        <button type="button" class="preset-tab" data-preset="balcony" aria-pressed="false">
+          <span class="preset-name">Balcony 0.8 kWp</span>
+          <span class="preset-spec">Balkonkraftwerk + 2 kWh</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="rooftop" aria-pressed="false">
+          <span class="preset-name">Home 6 kWp</span>
+          <span class="preset-spec">Rooftop + 10 kWh ESS</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="research" aria-pressed="true">
+          <span class="preset-name">Research 100 kWp</span>
+          <span class="preset-spec">EU PVGIS Verified Baseline</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="alps" aria-pressed="false">
+          <span class="preset-name">Alps 5 MWp (Findeln)</span>
+          <span class="preset-spec">2,337 m · 2m LiDAR</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="fpv" aria-pressed="false">
+          <span class="preset-name">Floating PV vs Land</span>
+          <span class="preset-spec">OpenFOAM 28° Water Cooling</span>
+        </button>
+      </div>
+
+      <div class="workbench-shell">
+        <div class="workbench-grid">
+          <aside class="panel" aria-label="Simulation scenario controls">
+            <h3 class="panel-title">
+              <span>Scenario controls</span>
+              <span class="ctrl-val" id="badge-preset">100 kWp</span>
+            </h3>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="sel-site"><span>Location (PVGIS / 2m LiDAR)</span></label>
+              <select id="sel-site">
+                <option value="amsterdam">Amsterdam, Netherlands (52.37N, 4.90E)</option>
+                <option value="munich">Munich, Germany (48.14N, 11.58E)</option>
+                <option value="seville">Seville, Spain (37.39N, 5.98W)</option>
+                <option value="busan">Busan, South Korea (35.18N, 129.08E)</option>
+                <option value="findeln">Findeln Alpine Bench, CH (2,337m, 2m LiDAR)</option>
+                <option value="zermatt">Zermatt Valley Floor, CH (1,603m, Terrain Shade)</option>
+              </select>
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl-label">
+                <span>Mounting and thermal physics</span>
+                <span class="ctrl-val" id="lbl-thermal-delta">Baseline</span>
+              </span>
+              <div class="seg-toggle" role="group" aria-label="Mounting thermal mode">
+                <button type="button" data-mode="open_rack" aria-pressed="true">Land Rack</button>
+                <button type="button" data-mode="floating_pv" aria-pressed="false">Floating PV</button>
+                <button type="button" data-mode="convective_land" aria-pressed="false">Convective</button>
+              </div>
+              <select id="sel-mode" class="sr-only" aria-label="Mounting mode selector">
+                <option value="open_rack">Land Open-Rack (Albedo 0.20)</option>
+                <option value="floating_pv">Floating PV Water Cooled (Albedo 0.08)</option>
+                <option value="convective_land">Convective Land Wind-Angle Model</option>
+              </select>
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-hour">
+                <span>Solar time (3D sun arc)</span>
+                <span class="ctrl-val" id="lbl-hour">13:00</span>
+              </label>
+              <div class="ctrl-inline">
+                <input id="rng-hour" type="range" min="5.5" max="20.5" step="0.25" value="13" />
+                <button type="button" class="play-btn" id="btn-play-sun" aria-pressed="false">Play</button>
+              </div>
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-month">
+                <span>Month / season</span>
+                <span class="ctrl-val" id="lbl-month">Jun (Summer)</span>
+              </label>
+              <input id="rng-month" type="range" min="1" max="12" step="1" value="6" />
+              <div class="season-row" role="group" aria-label="Quick season jump">
+                <button type="button" class="season-btn" data-month="3">Mar</button>
+                <button type="button" class="season-btn active" data-month="6">Jun</button>
+                <button type="button" class="season-btn" data-month="9">Sep</button>
+                <button type="button" class="season-btn" data-month="12">Dec</button>
+              </div>
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-tilt">
+                <span>Array tilt</span>
+                <span class="ctrl-val" id="lbl-tilt">35 deg</span>
+              </label>
+              <input id="rng-tilt" type="range" min="10" max="60" step="1" value="35" />
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-az">
+                <span>Array azimuth (180°=S)</span>
+                <span class="ctrl-val" id="lbl-az">180 deg</span>
+              </label>
+              <input id="rng-az" type="range" min="90" max="270" step="5" value="180" />
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="inp-kwp">
+                <span>Plant capacity (kWp DC)</span>
+                <span class="ctrl-val" id="lbl-kwp">100 kWp</span>
+              </label>
+              <input id="inp-kwp" type="number" min="0.5" max="10000" step="0.1" value="100" />
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-obs">
+                <span>3D obstacle height</span>
+                <span class="ctrl-val" id="lbl-obs">0.0 m</span>
+              </label>
+              <input id="rng-obs" type="range" min="0" max="15" step="0.5" value="0" />
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-cap">
+                <span id="lbl-cap-text">Grid export cap</span>
+                <span class="ctrl-val" id="lbl-cap">65%</span>
+              </label>
+              <input id="rng-cap" type="range" min="50" max="100" step="5" value="65" />
+            </div>
+
+            <div class="ctrl">
+              <label class="ctrl-label" for="rng-ess">
+                <span id="lbl-ess-text">LiFePO4 ESS size</span>
+                <span class="ctrl-val" id="lbl-ess">200 kWh</span>
+              </label>
+              <input id="rng-ess" type="range" min="0" max="300" step="50" value="200" />
+            </div>
+
+            <p class="note" id="ctrl-note">
+              Baseline 100 kWp DC plant calibrated with 550 W bifacial single-diode (.PAN) and 250 kW inverter (.OND) physics.
+            </p>
+          </aside>
+
+          <div class="panel">
+            <div class="viewport-card">
+              <div class="viewport-stage" id="viewport-stage" aria-label="Interactive 3D solar array and shadow viewport">
+                <canvas id="canvas-iso"></canvas>
+                <div id="webgl-mount"></div>
+
+                <div class="hud-top-left" aria-live="polite">
+                  <div class="hud-site">
+                    <span class="hud-dot" aria-hidden="true"></span>
+                    <span id="hud-title">AMSTERDAM · 100 kWp · LAND RACK</span>
+                  </div>
+                  <div class="hud-metrics">
+                    <span>Sun <strong id="hud-sun">El 61.1° Az 180.0°</strong></span>
+                    <span>POA <strong class="warm" id="hud-poa">945 W/m²</strong></span>
+                    <span>AC <strong id="hud-ac">81.4 kW</strong></span>
+                    <span>Tcell <strong class="cool" id="hud-tcell">41.2 °C</strong></span>
+                  </div>
+                </div>
+              </div>
+              <div class="viewport-bar">
+                <div class="viewport-bar-meta">
+                  <span id="hud-engine-status">Canvas 2.5D Engine · Drag to rotate</span>
+                  <span class="vp-sep" aria-hidden="true">|</span>
+                  <span id="hud-shade-status">Direct Sun · Albedo 0.20</span>
+                </div>
+                <div class="hud-top-right">
+                  <button type="button" class="hud-btn" id="btn-engine-toggle" title="Switch between WebGL 3D and Canvas 2.5D">2.5D Iso</button>
+                  <button type="button" class="hud-btn" id="btn-cam-reset" title="Reset 3D camera angle">Reset View</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="scale-banner" id="scale-banner"></div>
+            <div class="kpi-grid" id="kpis"></div>
+
+            <div class="charts-grid">
+              <div class="sub-block">
+                <h3>
+                  <span>24-Hour HiGHS LiFePO4 Dispatch</span>
+                  <span class="chart-legend">
+                    <span><i class="lg-dot" style="background:var(--accent)"></i>PV AC</span>
+                    <span><i class="lg-dot" style="background:var(--solar)"></i>ESS Charge</span>
+                    <span><i class="lg-dot" style="background:var(--water)"></i>SOC %</span>
+                  </span>
+                </h3>
+                <svg id="svg-dispatch" viewBox="0 0 430 185" width="100%" aria-label="24-hour PV and LiFePO4 ESS dispatch profile"></svg>
+              </div>
+              <div class="sub-block">
+                <h3><span>PVsyst-Style Loss Waterfall</span></h3>
+                <div id="waterfall"></div>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <h3>
+                <span id="monthly-heading">Monthly AC Yield and Recovered Curtailment (kWh)</span>
+                <span class="chart-legend">
+                  <span><i class="lg-dot" style="background:var(--accent)"></i>Annual AC Yield</span>
+                  <span><i class="lg-dot" style="background:var(--solar)"></i>ESS-Recovered Curtailment</span>
+                </span>
+              </h3>
+              <svg id="svg-monthly" viewBox="0 0 700 180" width="100%" aria-label="Monthly AC yield and curtailment recovery chart"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-  </div>
+
+    <!-- SECTION 2: VERIFIED CROSS-VALIDATION BENCHMARKS -->
+    <section id="benchmarks" aria-labelledby="benchmarks-title">
+      <div class="section-head">
+        <div>
+          <h2 id="benchmarks-title">Verified cross-validation benchmarks</h2>
+          <p>Every model component is audited offline against public European and US datasets, upstream pvlib ModelChain, and reproducible OpenFOAM 14 CFD sweeps.</p>
+        </div>
+      </div>
+
+      <div class="bench-cards">
+        <article class="bench-card">
+          <div>
+            <h3>EU PVGIS v5.3 Parity</h3>
+            <div class="bench-stat">-0.59% to +2.74%</div>
+            <p class="bench-desc">4-climate SARAH3 &amp; ERA5 tilt POA agreement plus Copernicus DEM Alpine horizon MAE of 1.25° to 1.57°.</p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span>Amsterdam</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><strong>-0.59%</strong></div>
+            <div class="mini-bar-row"><span>Munich</span><div class="bar-track"><div class="bar-fill" style="width:89%"></div></div><strong>-1.12%</strong></div>
+            <div class="mini-bar-row"><span>Seville</span><div class="bar-track"><div class="bar-fill" style="width:89%"></div></div><strong>-1.12%</strong></div>
+            <div class="mini-bar-row"><span>Busan</span><div class="bar-track"><div class="bar-fill loss" style="width:76%"></div></div><strong>+2.74%</strong></div>
+          </div>
+        </article>
+
+        <article class="bench-card">
+          <div>
+            <h3>US DOE PVDAQ #2107</h3>
+            <div class="bench-stat">R² = 0.9101</div>
+            <p class="bench-desc">Real 892.8 kWp California utility telemetry across 3,255 daylight operating hours (Jan to Nov 2024).</p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span>Measured</span><div class="bar-track"><div class="bar-fill" style="width:96%"></div></div><strong>1,221 MWh</strong></div>
+            <div class="mini-bar-row"><span>Modeled</span><div class="bar-track"><div class="bar-fill loss" style="width:100%"></div></div><strong>1,268 MWh</strong></div>
+            <div class="mini-bar-row"><span>nRMSE</span><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><strong>6.79%</strong></div>
+            <div class="mini-bar-row"><span>MBE</span><div class="bar-track"><div class="bar-fill loss" style="width:38%"></div></div><strong>+3.81%</strong></div>
+          </div>
+        </article>
+
+        <article class="bench-card">
+          <div>
+            <h3>EU Cyprus PHAETHON</h3>
+            <div class="bench-stat">R² = 0.9887</div>
+            <p class="bench-desc">Full 8,784-hr outdoor testbed (CC-BY-4.0). Calibrated open_rack hits 2.18 °C RMSE; pure 2D OpenFOAM shows +3.26 °C bias, motivating v1.0 3D CHT.</p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span>open_rack</span><div class="bar-track"><div class="bar-fill" style="width:44%"></div></div><strong>2.18 °C</strong></div>
+            <div class="mini-bar-row"><span>convective</span><div class="bar-track"><div class="bar-fill" style="width:45%"></div></div><strong>2.22 °C</strong></div>
+            <div class="mini-bar-row"><span>2D CFD RMSE</span><div class="bar-track"><div class="bar-fill loss" style="width:84%"></div></div><strong>4.19 °C</strong></div>
+            <div class="mini-bar-row"><span>2D CFD Bias</span><div class="bar-track"><div class="bar-fill loss" style="width:65%"></div></div><strong>+3.26 °C</strong></div>
+          </div>
+        </article>
+
+        <article class="bench-card">
+          <div>
+            <h3>OpenFOAM 14 FPV Cooling</h3>
+            <div class="bench-stat">-3.6 to -5.8 °C</div>
+            <p class="bench-desc">28° tilted kOmegaSST sweep (5,910 cells). Water cooling adds +1.53% to +2.30% thermal gain, traded off against 0.08 water albedo.</p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span>Seville ΔT</span><div class="bar-track"><div class="bar-fill water" style="width:96%"></div></div><strong>-5.77 °C</strong></div>
+            <div class="mini-bar-row"><span>Munich ΔT</span><div class="bar-track"><div class="bar-fill water" style="width:74%"></div></div><strong>-4.30 °C</strong></div>
+            <div class="mini-bar-row"><span>Busan ΔT</span><div class="bar-track"><div class="bar-fill water" style="width:71%"></div></div><strong>-4.16 °C</strong></div>
+            <div class="mini-bar-row"><span>Amst. ΔT</span><div class="bar-track"><div class="bar-fill water" style="width:62%"></div></div><strong>-3.59 °C</strong></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div class="tablist" role="tablist" aria-label="Benchmark verification datasets">
+          <button type="button" class="tab-btn" role="tab" id="tab-pvgis" aria-controls="panel-pvgis" aria-selected="true">EU PVGIS 6-Site Matrix</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-phase2" aria-controls="panel-phase2" aria-selected="false">Alpine DEM, US PVDAQ &amp; pvlib</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-phase3" aria-controls="panel-phase3" aria-selected="false">OpenFOAM 14 CFD &amp; EU Cyprus</button>
+        </div>
+
+        <div class="tab-panel" id="panel-pvgis" role="tabpanel" aria-labelledby="tab-pvgis">
+          <h3 id="bm-heading" style="margin:0 0 0.7rem;font-size:var(--text-body);">Observed EU PVGIS v5.3 and Alpine 2m LiDAR Cross-Validation Matrix</h3>
+          <div class="table-wrap">
+            <table>
+              <thead id="bm-head"></thead>
+              <tbody id="bm-body"></tbody>
+            </table>
+          </div>
+          <p class="note" id="bm-note"></p>
+        </div>
+
+        <div class="tab-panel" id="panel-phase2" role="tabpanel" aria-labelledby="tab-phase2" hidden>
+          <div class="viz-two">
+            <div class="sub-block">
+              <h3>
+                <span>Zermatt Alpine Horizon (Copernicus DEM vs EU PVGIS)</span>
+                <span class="chart-legend">
+                  <span><i class="lg-dot" style="background:var(--accent)"></i>Copernicus DEM</span>
+                  <span><i class="lg-dot" style="background:var(--solar)"></i>EU PVGIS</span>
+                </span>
+              </h3>
+              <svg id="svg-horizon" viewBox="0 0 380 178" width="100%" aria-label="Zermatt horizon profile"></svg>
+              <p class="note">Innsbruck (-2.13% vs -1.53%), Bolzano (-4.88% vs -4.86%), Zermatt (-15.72% vs -13.99%). MAE 1.25° to 1.57° across Alpine valleys.</p>
+            </div>
+            <div class="sub-block">
+              <h3>
+                <span>US DOE PVDAQ #2107 Monthly Meter (892.8 kWp, 2024)</span>
+                <span class="chart-legend">
+                  <span><i class="lg-dot" style="background:var(--accent)"></i>Measured</span>
+                  <span><i class="lg-dot" style="background:var(--solar)"></i>Modeled</span>
+                </span>
+              </h3>
+              <svg id="svg-pvdaq" viewBox="0 0 380 178" width="100%" aria-label="PVDAQ 2107 monthly validation"></svg>
+              <p class="note">3,255 valid operating hours: Measured <strong>1,221.3 MWh</strong> vs Modeled <strong>1,267.8 MWh</strong> (MBE +3.81%, nRMSE 6.79%, R² 0.9101).</p>
+            </div>
+          </div>
+          <h3 style="margin:0.8rem 0 0.5rem;font-size:var(--text-sm);">Canonical pvlib ModelChain Parity and 12-Step Loss Tree (99.0 kWp Mono)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Site</th>
+                  <th>pvlib ModelChain</th>
+                  <th>HelioStack</th>
+                  <th>Delta</th>
+                  <th>Perez Gain</th>
+                  <th>IAM Loss</th>
+                  <th>Thermal Loss</th>
+                  <th>Inverter (.OND)</th>
+                  <th>P90 Yield</th>
+                </tr>
+              </thead>
+              <tbody id="p2-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-phase3" role="tabpanel" aria-labelledby="tab-phase3" hidden>
+          <div class="viz-two">
+            <div class="sub-block">
+              <h3>
+                <span>OpenFOAM 14 28° Heat Transfer (Land vs Floating PV)</span>
+                <span class="chart-legend">
+                  <span><i class="lg-dot" style="background:var(--water)"></i>Floating PV</span>
+                  <span><i class="lg-dot" style="background:var(--solar)"></i>Land Rack</span>
+                </span>
+              </h3>
+              <svg id="svg-openfoam" viewBox="0 0 380 178" width="100%" aria-label="OpenFOAM 14 heat transfer sweep"></svg>
+              <p class="note">Steady kOmegaSST + sky/surface radiation: Land U0=22.56, U1=5.00 vs Floating PV U0=26.89, U1=5.36 W/m²K.</p>
+            </div>
+            <div class="sub-block">
+              <h3>
+                <span>EU Cyprus PHAETHON 1-Year DC Yield (8,784 hrs)</span>
+                <span class="chart-legend">
+                  <span><i class="lg-dot" style="background:var(--accent)"></i>Measured</span>
+                  <span><i class="lg-dot" style="background:var(--solar)"></i>Modeled</span>
+                </span>
+              </h3>
+              <svg id="svg-cyprus" viewBox="0 0 380 178" width="100%" aria-label="EU Cyprus monthly DC yield"></svg>
+              <p class="note">Calibrated open_rack Tmod RMSE <strong>2.18 °C</strong> (R² 0.9705) vs pure 2D OpenFOAM 14 Tmod RMSE <strong>4.19 °C</strong> (+3.26 °C MBE), motivating 3D multi-row CHT.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RO-CRATE 1.1 & SHA-256 PROVENANCE AUDIT -->
+    <section id="audit" aria-labelledby="audit-title">
+      <div class="section-head">
+        <div>
+          <h2 id="audit-title">Deterministic RO-Crate 1.1 and SHA-256 audit preview</h2>
+          <p>Every CLI simulation exports byte-reproducible RO-Crate 1.1 metadata and SHA-256 checksums for weather files, equipment specs, CFD logs, and dispatch reports.</p>
+        </div>
+      </div>
+
+      <div class="audit-grid">
+        <div class="panel">
+          <h3 class="panel-title"><span>Live scenario provenance</span></h3>
+          <p style="margin:0;color:var(--muted);font-size:var(--text-sm);">
+            Change any slider or preset above and inspect the matching RO-Crate 1.1 graph and SHA-256 reproducibility manifest generated locally in your browser with zero server calls.
+          </p>
+          <ul class="audit-list">
+            <li>
+              <strong>Zero runtime generative AI</strong>
+              <span>100% deterministic CPU physics (pvlib single-diode, Copernicus DEM ray-casting, OpenFOAM 14 surrogate, HiGHS sparse LP).</span>
+            </li>
+            <li>
+              <strong>Verified upstream dataset digests</strong>
+              <span>Embeds exact SHA-256 hashes from EU PVGIS v5.3 TMY fixtures, OpenFOAM 14 sweep logs, and EU Cyprus PHAETHON Zenodo 10816826.</span>
+            </li>
+            <li>
+              <strong>Conservation-checked ESS LP</strong>
+              <span>HiGHS hourly power balance verified to &lt; 10⁻⁶ kW conservation error with deterministic P50 / P75 / P90 / P99 exceedance outputs.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-head">
+            <div class="code-tabs" role="tablist" aria-label="Audit JSON files">
+              <button type="button" class="code-tab" id="ctab-rocrate" aria-selected="true">ro-crate-metadata.json</button>
+              <button type="button" class="code-tab" id="ctab-manifest" aria-selected="false">repro-manifest.json</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn" id="btn-copy-json">Copy JSON</button>
+              <button type="button" class="code-btn" id="btn-dl-json">Download</button>
+            </div>
+          </div>
+          <pre class="code-pre" id="audit-json-pre"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: OPEN-SOURCE ROADMAP -->
+    <section id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <div>
+          <h2 id="roadmap-title">Open-source engineering scope and v1.0 roadmap</h2>
+          <p>Published strictly under AGPL-3.0-or-later with reproducible test fixtures, coverage gates, and containerized OpenFOAM 14 smoke CI.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Workstream</th>
+                <th>Verified Baseline (v0.3.2, AGPL-3.0)</th>
+                <th>Planned Open-Source Deliverable (v1.0, AGPL-3.0)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>M1 · 3D Optics &amp; Strings</strong></td>
+                <td>Vectorized 3D ray-box obstacles, 36-azimuth Copernicus DEM horizon &amp; diffuse SVF</td>
+                <td>Arbitrary CAD roof/terrain obstacles (glTF/OBJ), bypass-diode partial-shade I-V curves &amp; trackers</td>
+              </tr>
+              <tr>
+                <td><strong>M2 · OpenFOAM CHT (Flagship)</strong></td>
+                <td>2D tilted single-module OpenFOAM 14 steady RANS (5,910 cells) + smoke CI</td>
+                <td>Full 3D multi-row turbulent CHT OpenFOAM atlas (BIPV, agrivoltaics &amp; wave-tilted FPV) targeting &lt; 2.5 °C RMSE</td>
+              </tr>
+              <tr>
+                <td><strong>M3 · Storage &amp; Bankability</strong></td>
+                <td>8,760-hr sparse HiGHS curtailment-recovery LP &amp; 4.4% P90 exceedance</td>
+                <td>25-yr stochastic Monte-Carlo P50/P90/P99, LiFePO4 SEI aging &amp; ENTSO-E negative-price MILP</td>
+              </tr>
+              <tr>
+                <td><strong>M4 · Browser &amp; Packaging</strong></td>
+                <td>Python CLI, PyPI release &amp; interactive browser 3D workbench</td>
+                <td>Client-side Pyodide WebAssembly + WebGL CAD editor, open .PAN/.OND catalog &amp; Debian/Nix packaging</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>HelioStack v0.3.2</strong> · AGPL-3.0-or-later · Deterministic solar PV, OpenFOAM CFD &amp; HiGHS ESS workbench · Zero backend telemetry
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/ttthkim-hue/heliostack" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://pypi.org/project/heliostack/" target="_blank" rel="noopener">PyPI</a>
+        <a href="https://doi.org/10.5281/zenodo.24491741" target="_blank" rel="noopener">Zenodo DOI</a>
+        <a href="https://github.com/ttthkim-hue/heliostack/blob/main/AI_DISCLOSURE.md" target="_blank" rel="noopener">AI Disclosure</a>
+        <a href="https://github.com/ttthkim-hue/heliostack/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
+    /* =========================================================================
+       1. VERIFIED BENCHMARK DATA & PRESET PHYSICS (100% PRESERVED & DETERMINISTIC)
+       ========================================================================= */
     const BENCHMARK = [
       {
-        id: "amsterdam", name: "Amsterdam, NL", db: "PVGIS-SARAH3", tiltOpt: 35,
+        id: "amsterdam", name: "Amsterdam, NL", db: "PVGIS-SARAH3", lat: 52.37, lon: 4.90, elev: 3, ghi: 1053.84, tiltOpt: 35,
+        tmySha: "ea2b518905a70cb06a1a14239325f53db6d95ca3930b33d8ac7e6c857eae8d3a",
         hiPvcalc: 1268.5, poaHs: 1261.0, poaDelta: -0.59,
         pvcalcYield: 1071.58, hsMonoYield: 1083.47, yieldDelta: 1.11,
         landBi: 1100.73, landPr: 0.8729, tLand: 20.93,
         fpvBi: 1093.30, tFpv: 17.34, dT: -3.59, pureThermalPct: 1.53, netFpvPct: -0.68,
         shade3dRefLoss: 15.07, curtNoEss65: 6205.29, rec200: 100.0, lcoe: 0.12207, lpTime: 0.703,
         monthlyLand: [3521,7412,9100,13394,13562,14464,15420,10158,9513,6483,4299,2936],
-        monthlyCurt65: [8,275,496,1292,1037,1019,1170,439,337,113,19,0]
+        monthlyCurt65: [8,275,496,1292,1037,1019,1170,439,337,113,19,0],
+        tAmbRange: [4, 21]
       },
       {
-        id: "munich", name: "Munich, DE", db: "PVGIS-SARAH3", tiltOpt: 35,
+        id: "munich", name: "Munich, DE", db: "PVGIS-SARAH3", lat: 48.14, lon: 11.58, elev: 519, ghi: 1191.22, tiltOpt: 35,
+        tmySha: "71fb69e1c57f77e29bb8486c78269d2ea4b87555b97633389a1235becfb65cd5",
         hiPvcalc: 1431.9, poaHs: 1415.9, poaDelta: -1.12,
         pvcalcYield: 1191.52, hsMonoYield: 1204.40, yieldDelta: 1.08,
         landBi: 1234.46, landPr: 0.8719, tLand: 23.26,
         fpvBi: 1231.72, tFpv: 18.96, dT: -4.30, pureThermalPct: 1.96, netFpvPct: -0.22,
         shade3dRefLoss: 13.88, curtNoEss65: 8297.11, rec200: 100.0, lcoe: 0.10824, lpTime: 0.730,
         monthlyLand: [4305,7501,11616,11624,15550,12242,13394,16111,12251,9235,5714,4090],
-        monthlyCurt65: [15,406,1043,1002,1383,676,1015,1483,689,472,112,0]
+        monthlyCurt65: [15,406,1043,1002,1383,676,1015,1483,689,472,112,0],
+        tAmbRange: [1, 24]
       },
       {
-        id: "seville", name: "Seville, ES", db: "PVGIS-SARAH3", tiltOpt: 32,
+        id: "seville", name: "Seville, ES", db: "PVGIS-SARAH3", lat: 37.39, lon: -5.98, elev: 12, ghi: 1873.14, tiltOpt: 32,
+        tmySha: "8125161029f93134dce86228f908ab7114fe73a0bab0d3cf51f40fb4fec9aa03",
         hiPvcalc: 2199.8, poaHs: 2175.2, poaDelta: -1.12,
         pvcalcYield: 1747.79, hsMonoYield: 1814.87, yieldDelta: 3.84,
         landBi: 1876.55, landPr: 0.8627, tLand: 36.02,
         fpvBi: 1883.61, tFpv: 30.25, dT: -5.77, pureThermalPct: 2.30, netFpvPct: 0.38,
         shade3dRefLoss: 11.24, curtNoEss65: 19449.49, rec200: 100.0, lcoe: 0.07007, lpTime: 0.729,
         monthlyLand: [11803,9574,18519,16097,18237,18728,19747,17915,17085,16449,10782,12902],
-        monthlyCurt65: [774,700,2771,1778,2007,1728,2191,1838,1992,1824,883,964]
+        monthlyCurt65: [774,700,2771,1778,2007,1728,2191,1838,1992,1824,883,964],
+        tAmbRange: [12, 34]
       },
       {
-        id: "busan", name: "Busan, KR", db: "PVGIS-ERA5", tiltOpt: 32,
+        id: "busan", name: "Busan, KR", db: "PVGIS-ERA5", lat: 35.18, lon: 129.08, elev: 70, ghi: 1597.94, tiltOpt: 32,
+        tmySha: "eede772d0bbc0aa1fe5cc3809876ef756571cb7e7cebaaeba7c99ecaa3ec8284",
         hiPvcalc: 1841.0, poaHs: 1891.4, poaDelta: 2.74,
         pvcalcYield: 1549.95, hsMonoYield: 1640.14, yieldDelta: 5.82,
         landBi: 1693.18, landPr: 0.8952, tLand: 26.36,
         fpvBi: 1686.66, tFpv: 22.20, dT: -4.16, pureThermalPct: 1.53, netFpvPct: -0.39,
         shade3dRefLoss: 11.63, curtNoEss65: 14690.12, rec200: 100.0, lcoe: 0.07796, lpTime: 0.791,
         monthlyLand: [13582,13700,16915,16233,16576,13398,13532,14703,12206,13358,12820,12482],
-        monthlyCurt65: [1223,1690,2362,2346,1427,609,446,713,707,1027,1040,1101]
+        monthlyCurt65: [1223,1690,2362,2346,1427,609,446,713,707,1027,1040,1101],
+        tAmbRange: [5, 29]
       },
       {
-        id: "findeln", name: "Findeln Alpine Bench, CH", db: "swisstopo 2m LiDAR", tiltOpt: 35,
+        id: "findeln", name: "Findeln Alpine Bench, CH", db: "swisstopo 2m LiDAR", lat: 46.02, lon: 7.77, elev: 2337, ghi: 1412.0, tiltOpt: 35,
+        tmySha: "copernicus-glo30-swissalti3d-2m-findeln",
         hiPvcalc: 1710.0, poaHs: 1692.0, poaDelta: -1.05,
         pvcalcYield: 1410.0, hsMonoYield: 1432.0, yieldDelta: 1.56,
         landBi: 1465.0, landPr: 0.8658, tLand: 18.40,
         fpvBi: 1470.8, tFpv: 14.50, dT: -3.90, pureThermalPct: 1.45, netFpvPct: 0.40,
         shade3dRefLoss: 0.90, curtNoEss65: 10920.0, rec200: 100.0, lcoe: 0.09140, lpTime: 0.710,
         monthlyLand: [6900,9800,13800,15200,17100,17400,18000,15900,13100,9900,6600,5600],
-        monthlyCurt65: [210,590,1280,1540,1920,1980,2140,1610,1100,520,190,120]
+        monthlyCurt65: [210,590,1280,1540,1920,1980,2140,1610,1100,520,190,120],
+        tAmbRange: [-6, 13]
       },
       {
-        id: "zermatt", name: "Zermatt Valley Floor, CH", db: "Copernicus/2m LiDAR", tiltOpt: 35,
+        id: "zermatt", name: "Zermatt Valley Floor, CH", db: "Copernicus/2m LiDAR", lat: 46.02, lon: 7.75, elev: 1603, ghi: 1385.0, tiltOpt: 35,
+        tmySha: "copernicus-glo30-zermatt-36az-horizon",
         hiPvcalc: 1480.0, poaHs: 1456.0, poaDelta: -1.62,
         pvcalcYield: 1205.0, hsMonoYield: 1218.0, yieldDelta: 1.08,
         landBi: 1245.0, landPr: 0.8551, tLand: 19.60,
         fpvBi: 1247.5, tFpv: 15.60, dT: -4.00, pureThermalPct: 1.48, netFpvPct: 0.20,
         shade3dRefLoss: 10.20, curtNoEss65: 8120.0, rec200: 100.0, lcoe: 0.10720, lpTime: 0.715,
         monthlyLand: [4200,7400,11500,13100,15100,15500,16000,13900,11100,7900,4500,3500],
-        monthlyCurt65: [40,290,820,1040,1410,1480,1590,1120,690,260,60,20]
+        monthlyCurt65: [40,290,820,1040,1410,1480,1590,1120,690,260,60,20],
+        tAmbRange: [-3, 17]
       }
     ];
 
+    const ZERMATT_COP_HORIZON = [
+      21.37,10.96,4.8,6.32,10.2,13.11,17.33,19.37,19.7,19.55,22.82,24.79,
+      24.95,24.13,22.18,19.52,18.47,18.01,16.06,14.26,11.49,11.82,9.63,11.87,
+      14.83,20.56,24.1,27.01,25.1,19.22,26.18,33.1,32.57,30.7,28.0,24.4
+    ];
+    const ZERMATT_PVG_HORIZON = [
+      20.6,13.63,6.5,7.6,11.6,14.4,18.0,19.37,20.63,21.8,25.07,25.87,
+      25.6,26.5,25.7,21.4,19.5,18.7,16.8,15.0,12.73,12.2,12.07,13.87,
+      14.1,20.5,24.3,27.5,28.37,24.03,20.6,27.77,31.57,30.9,28.13,23.8
+    ];
+
+    const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const MONTH_SEASONS = ["Winter","Winter","Spring","Spring","Spring","Summer","Summer","Summer","Autumn","Autumn","Autumn","Winter"];
+    const MONTH_DOY = [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349];
     const TARIFF_RETAIL_EUR = 0.32;
     const TARIFF_EXPORT_EUR = 0.08;
     const GRID_CO2_KG_PER_KWH = 0.29;
 
-    const SCALE_MODES = {
-      research: {
-        id: "research",
-        dcKwp: 100,
-        essMin: 0, essMax: 300, essStep: 50, essDefault: 200,
-        capMin: 50, capMax: 100, capStep: 5, capDefault: 65,
-        capLabel: "Grid Export Cap",
-        essLabel: "LiFePO4 ESS Size",
-        baseSelfShare: 0.0,
-        shiftShare: 0.0,
-        exportTariff: 0.0,
-        maxMonthlyKwh: 21000,
-        yTopLbl: "21 MWh",
-        yMidLbl: "10.5",
-        planeGroundLbl: "Ground Plane (20% albedo)",
-        svgBadge: "100 kWp Plant",
-        mainHeading: "Bankable Yield, Shading & Dispatch Summary",
-        monthlyHeading: "Monthly AC Yield & Recovered Curtailment (kWh)",
-        ctrlNote: "Baseline 100 kWp DC plant calibrated with 550 W bifacial single-diode (.PAN) and 250 kW inverter (.OND) physics.",
-        modeLabels: {
-          open_rack: "Land Open-Rack (Albedo 0.20)",
-          floating_pv: "Floating PV \u2014 Water Cooled (Albedo 0.08)",
-          convective_land: "Convective Land \u2014 Wind-Angle Model"
-        }
-      },
+    const PRESETS = {
       balcony: {
-        id: "balcony",
-        dcKwp: 0.8,
+        id: "balcony", scaleGroup: "balcony", site: "munich", mode: "open_rack",
+        dcKwp: 0.8, tilt: 35, az: 180, obsH: 2.0,
         essMin: 0, essMax: 5, essStep: 0.5, essDefault: 2.0,
         capMin: 25, capMax: 100, capStep: 5, capDefault: 50,
-        capLabel: "Baseload / Export Cap",
-        essLabel: "Balcony LiFePO4 ESS",
-        baseSelfShare: 0.58,
-        shiftShare: 0.82,
-        exportTariff: 0.00,
-        maxMonthlyKwh: 180,
-        yTopLbl: "180 kWh",
-        yMidLbl: "90",
-        planeGroundLbl: "Balcony / Terrace Plane (20% albedo)",
-        svgBadge: "0.8 kWp Balkonkraftwerk",
-        mainHeading: "Citizen Balcony Solar Sizing (0.8 kWp + LiFePO4)",
-        monthlyHeading: "Monthly AC Yield & Cap-Recovered Surplus (kWh)",
-        ctrlNote: "0.8 kWp EU Balkonkraftwerk quick sizing (800 W micro-inverter + LiFePO4 storage). Deterministic local estimate anchored to the verified 100 kWp EU PVGIS physics baseline.",
-        modeLabels: {
-          open_rack: "Balcony / Terrace Rack (Open-Rack, Albedo 0.20)",
-          convective_land: "Open Railing \u2014 Wind-Angle Cooling Model",
-          floating_pv: "Water-Cooled Comparison (FPV Albedo 0.08)"
-        }
+        capLabel: "Baseload / export cap", essLabel: "Balcony LiFePO4 ESS",
+        baseSelfShare: 0.58, shiftShare: 0.82, exportTariff: 0.00,
+        maxMonthlyKwh: 180, sceneKind: "balcony",
+        monthlyHeading: "Monthly AC Yield and Cap-Recovered Surplus (kWh)",
+        ctrlNote: "0.8 kWp EU Balkonkraftwerk sizing (800 W micro-inverter + LiFePO4). Deterministic local estimate anchored to verified 100 kWp EU PVGIS physics."
       },
       rooftop: {
-        id: "rooftop",
-        dcKwp: 6.0,
+        id: "rooftop", scaleGroup: "rooftop", site: "munich", mode: "open_rack",
+        dcKwp: 6.0, tilt: 32, az: 180, obsH: 3.0,
         essMin: 0, essMax: 30, essStep: 2, essDefault: 10,
         capMin: 40, capMax: 100, capStep: 5, capDefault: 65,
-        capLabel: "Grid Export Cap",
-        essLabel: "Home / Co-op LiFePO4 ESS",
-        baseSelfShare: 0.35,
-        shiftShare: 0.65,
-        exportTariff: TARIFF_EXPORT_EUR,
-        maxMonthlyKwh: 1300,
-        yTopLbl: "1.3 MWh",
-        yMidLbl: "650",
-        planeGroundLbl: "Rooftop / Microgrid Plane (20% albedo)",
-        svgBadge: "6.0 kWp Rooftop",
-        mainHeading: "Home Rooftop / Community Microgrid Sizing (6 kWp + LiFePO4)",
-        monthlyHeading: "Monthly AC Yield & Export-Cap Recovery (kWh)",
-        ctrlNote: "6 kWp residential / community-co-op quick sizing with LiFePO4 storage. Deterministic local estimate anchored to the verified 100 kWp EU PVGIS physics baseline.",
-        modeLabels: {
-          open_rack: "Pitched Rooftop Rack (Open-Rack, Albedo 0.20)",
-          convective_land: "Elevated Rooftop \u2014 Wind-Angle Cooling Model",
-          floating_pv: "Community Canal / FPV Comparison (Albedo 0.08)"
-        }
+        capLabel: "Grid export cap", essLabel: "Home / co-op LiFePO4 ESS",
+        baseSelfShare: 0.35, shiftShare: 0.65, exportTariff: TARIFF_EXPORT_EUR,
+        maxMonthlyKwh: 1300, sceneKind: "rooftop",
+        monthlyHeading: "Monthly AC Yield and Export-Cap Recovery (kWh)",
+        ctrlNote: "6 kWp residential / energy-cooperative sizing with LiFePO4 storage. Deterministic local estimate anchored to verified EU PVGIS baseline."
+      },
+      research: {
+        id: "research", scaleGroup: "research", site: "amsterdam", mode: "open_rack",
+        dcKwp: 100, tilt: 35, az: 180, obsH: 0.0,
+        essMin: 0, essMax: 300, essStep: 50, essDefault: 200,
+        capMin: 50, capMax: 100, capStep: 5, capDefault: 65,
+        capLabel: "Grid export cap", essLabel: "LiFePO4 ESS size",
+        baseSelfShare: 0.0, shiftShare: 0.0, exportTariff: 0.0,
+        maxMonthlyKwh: 21000, sceneKind: "utility",
+        monthlyHeading: "Monthly AC Yield and Recovered Curtailment (kWh)",
+        ctrlNote: "Baseline 100 kWp DC plant calibrated with 550 W bifacial single-diode (.PAN) and 250 kW inverter (.OND) physics."
+      },
+      alps: {
+        id: "alps", scaleGroup: "research", site: "findeln", mode: "open_rack",
+        dcKwp: 5000, tilt: 35, az: 180, obsH: 0.0,
+        essMin: 0, essMax: 10000, essStep: 500, essDefault: 4000,
+        capMin: 50, capMax: 100, capStep: 5, capDefault: 70,
+        capLabel: "Alpine feeder export cap", essLabel: "Utility LiFePO4 BESS",
+        baseSelfShare: 0.0, shiftShare: 0.0, exportTariff: 0.0,
+        maxMonthlyKwh: 1000000, sceneKind: "alpine",
+        monthlyHeading: "Monthly AC Yield and Alpine Feeder Curtailment Recovery (kWh)",
+        ctrlNote: "5.0 MWp Findeln Alpine Bench (2,337 m, swisstopo 2m LiDAR + Copernicus GLO-30) matching the 3D Alps timelapse showcase."
+      },
+      fpv: {
+        id: "fpv", scaleGroup: "research", site: "seville", mode: "floating_pv",
+        dcKwp: 100, tilt: 28, az: 180, obsH: 0.0,
+        essMin: 0, essMax: 300, essStep: 50, essDefault: 200,
+        capMin: 50, capMax: 100, capStep: 5, capDefault: 65,
+        capLabel: "Grid export cap", essLabel: "LiFePO4 ESS size",
+        baseSelfShare: 0.0, shiftShare: 0.0, exportTariff: 0.0,
+        maxMonthlyKwh: 21000, sceneKind: "fpv",
+        monthlyHeading: "Monthly Floating-PV AC Yield and Curtailment Recovery (kWh)",
+        ctrlNote: "OpenFOAM 14 28° water-cooled Floating PV vs Land open-rack: -3.59 to -5.77 °C daytime cooling traded off against 0.08 water albedo."
       }
     };
 
-    let currentScale = "research";
+    const STATE = {
+      presetId: "research",
+      siteId: "amsterdam",
+      mode: "open_rack",
+      solarHour: 13.0,
+      month: 6,
+      tilt: 35,
+      az: 180,
+      kwp: 100,
+      obsH: 0,
+      capPct: 65,
+      essKwh: 200,
+      playingSun: false,
+      auditTab: "rocrate",
+      useWebGL: false,
+      webglReady: false,
+      camYaw: -0.62,
+      camPitch: 0.42,
+      camZoom: 1.0
+    };
 
-    function computeScenario(site, scaleCfg, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg) {
-      const effKwp = customKwp > 0 ? customKwp : scaleCfg.dcKwp;
+    function getHorizonDeg(siteId, azDeg) {
+      if (siteId !== "zermatt" && siteId !== "findeln") return 0;
+      const normAz = ((azDeg % 360) + 360) % 360;
+      const idx = Math.floor(normAz / 10) % 36;
+      const nxt = (idx + 1) % 36;
+      const frac = (normAz - idx * 10) / 10;
+      const zVal = ZERMATT_COP_HORIZON[idx] * (1 - frac) + ZERMATT_COP_HORIZON[nxt] * frac;
+      return siteId === "zermatt" ? zVal : Math.max(2.0, zVal * 0.46 - 2.5);
+    }
+
+    function computeSolarPosition(latDeg, monthIdx, solarHour) {
+      const doy = MONTH_DOY[monthIdx - 1] || 166;
+      const rad = Math.PI / 180;
+      const decl = 23.44 * rad * Math.sin(2 * Math.PI * (284 + doy) / 365);
+      const lat = latDeg * rad;
+      const ha = (solarHour - 12.0) * 15.0 * rad;
+      const sinEl = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+      const el = Math.asin(Math.max(-1, Math.min(1, sinEl)));
+      const cosEl = Math.max(0.0001, Math.cos(el));
+      const sinAz = -Math.cos(decl) * Math.sin(ha) / cosEl;
+      const cosAz = (Math.sin(decl) - Math.sin(lat) * sinEl) / (Math.cos(lat) * cosEl);
+      let az = Math.atan2(sinAz, cosAz) / rad;
+      if (az < 0) az += 360;
+      return { elDeg: el / rad, azDeg: az, elRad: el, azRad: az * rad };
+    }
+
+    function computeInstantHour(site, mode, tiltDeg, azDeg, obsH, monthIdx, hour, effKwp) {
+      const sun = computeSolarPosition(site.lat, monthIdx, hour);
+      const horizonDeg = getHorizonDeg(site.id, sun.azDeg);
+      const isNight = sun.elDeg <= 0.2;
+      const terrainBlocked = !isNight && sun.elDeg < horizonDeg;
+
+      const rad = Math.PI / 180;
+      const seasonFrac = Math.sin(((monthIdx - 1) / 11) * Math.PI);
+      const tAmbBase = site.tAmbRange[0] + (site.tAmbRange[1] - site.tAmbRange[0]) * (0.25 + 0.75 * seasonFrac);
+      const tAmb = tAmbBase - 3.5 * Math.cos((hour - 14.5) * Math.PI / 12);
+
+      if (isNight) {
+        return { sun, horizonDeg, terrainBlocked: false, obsBlocked: false, poa: 0, dcKw: 0, acKw: 0, tCell: tAmb, tLand: tAmb, deltaT: 0, albedo: mode === "floating_pv" ? 0.08 : 0.20 };
+      }
+
+      const am = 1.0 / (Math.sin(sun.elRad) + 0.50572 * Math.pow(Math.max(1, sun.elDeg) + 6.07995, -1.6364));
+      const altBoost = 1.0 + Math.min(0.16, site.elev / 16000.0);
+      const dniClear = 1361 * Math.pow(0.72, Math.pow(am, 0.678)) * altBoost;
+      const dhiClear = 0.14 * dniClear * Math.sin(sun.elRad) + 38 * Math.sin(sun.elRad);
+
+      // Obstacle south-southwest (az ~ 205 deg, distance 11m)
+      const obsAng = Math.atan2(obsH, 11.0) / rad;
+      const obsAzDiff = Math.abs(((sun.azDeg - 205 + 540) % 360) - 180);
+      const obsBlocked = obsH > 0.2 && obsAzDiff < 42 && sun.elDeg < obsAng;
+
+      // Inter-row shed self-shading when sun is low
+      const shedFactor = sun.elDeg < 18 ? Math.max(0.55, sun.elDeg / 18) : 1.0;
+
+      const cosAoi = Math.max(0,
+        Math.sin(sun.elRad) * Math.cos(tiltDeg * rad) +
+        Math.cos(sun.elRad) * Math.sin(tiltDeg * rad) * Math.cos((sun.azDeg - azDeg) * rad)
+      );
+      const beamFactor = terrainBlocked ? 0.0 : (obsBlocked ? 0.22 : 1.0) * shedFactor;
+      const albedo = mode === "floating_pv" ? 0.08 : ((site.id === "findeln" || site.id === "zermatt") && (monthIdx <= 3 || monthIdx >= 11) ? 0.35 : 0.20);
+      const ghi = dniClear * Math.sin(sun.elRad) + dhiClear;
+      const poaDirect = dniClear * cosAoi * beamFactor;
+      const poaDiffuse = dhiClear * (1 + Math.cos(tiltDeg * rad)) * 0.5 * (terrainBlocked ? 0.72 : 1.0);
+      const poaGround = ghi * albedo * (1 - Math.cos(tiltDeg * rad)) * 0.5;
+      const poa = Math.max(0, poaDirect + poaDiffuse + poaGround);
+
+      // OpenFOAM 14 28-deg equivalent thermal coefficients
+      const wind = mode === "floating_pv" ? 3.1 : (site.elev > 1500 ? 3.2 : 2.2);
+      const uLand = 22.56 + 5.00 * wind;
+      const uFpv = 26.89 + 5.36 * wind;
+      const uConv = 24.10 + 5.40 * wind;
+      const tLand = tAmb + poa / uLand;
+      const fpvScale = poa / 950;
+      const tFpv = Math.min(tAmb + poa / uFpv, tLand + site.dT * Math.min(1.15, Math.max(0.15, fpvScale)));
+      const tCell = mode === "floating_pv" ? tFpv : (mode === "convective_land" ? tAmb + poa / uConv : tLand);
+
+      const bifacialGain = mode === "floating_pv" ? 1.009 : (1.021 + (albedo > 0.25 ? 0.025 : 0));
+      const thermalFactor = 1.0 - 0.0034 * (tCell - 25.0);
+      const dcKw = effKwp * (poa / 1000.0) * bifacialGain * Math.max(0.72, thermalFactor) * 0.965;
+      const acKw = Math.min(effKwp * 0.99, dcKw * 0.983);
+
+      return { sun, horizonDeg, terrainBlocked, obsBlocked, poa, dcKw, acKw, tCell, tLand, deltaT: tCell - tLand, albedo };
+    }
+
+    function computeScenario(site, presetCfg, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg) {
+      const effKwp = customKwp > 0 ? customKwp : presetCfg.dcKwp;
       const scaleFactor = effKwp / 100.0;
       const tiltFactor = 1.0 - 0.00018 * Math.pow(tilt - site.tiltOpt, 2);
       const azFactor = 1.0 - 0.000042 * Math.pow((azDeg || 180) - 180, 2);
@@ -471,31 +1977,782 @@
 
       const unrecoveredCurt = Math.max(0.0, rawCurt - recovered);
       const deliveredAc = Math.max(0.0, totalAc - unrecoveredCurt);
-      const directSelf = Math.min(deliveredAc, totalAc * scaleCfg.baseSelfShare);
-      const maxEveningShift = Math.max(0.0, deliveredAc - directSelf) * scaleCfg.shiftShare;
+      const directSelf = Math.min(deliveredAc, totalAc * presetCfg.baseSelfShare);
+      const maxEveningShift = Math.max(0.0, deliveredAc - directSelf) * presetCfg.shiftShare;
       const essTotalStored = Math.min(essCap, Math.max(recovered, maxEveningShift));
       const totalSelfUse = Math.min(deliveredAc, directSelf + essTotalStored);
       const selfPct = deliveredAc > 0.01 ? (totalSelfUse / deliveredAc * 100.0) : 0.0;
       const exportedAc = Math.max(0.0, deliveredAc - totalSelfUse);
-      const savingsEur = totalSelfUse * TARIFF_RETAIL_EUR + exportedAc * scaleCfg.exportTariff;
+      const savingsEur = totalSelfUse * TARIFF_RETAIL_EUR + exportedAc * presetCfg.exportTariff;
       const co2Kg = deliveredAc * GRID_CO2_KG_PER_KWH;
 
       return {
-        scaleFactor, tiltFactor, obsFrac, modeFactor, cellTemp,
+        effKwp, scaleFactor, tiltFactor, azFactor, obsFrac, modeFactor, cellTemp,
         specYield, totalAc, p90, capScale, rawCurt, essCap,
         recovered, curtEps, recPct, unrecoveredCurt, deliveredAc,
         totalSelfUse, selfPct, exportedAc, savingsEur, co2Kg
       };
     }
 
-    function renderBenchmarkTable(scaleCfg, activeSiteId, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg) {
+    function fmtHour(h) {
+      const hh = Math.floor(h);
+      const mm = Math.round((h - hh) * 60);
+      return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    function fmtPower(kw) {
+      if (kw >= 1000) return (kw / 1000).toFixed(2) + " MW";
+      if (kw >= 10) return kw.toFixed(1) + " kW";
+      return kw.toFixed(2) + " kW";
+    }
+
+    function fmtEnergy(kwh) {
+      if (kwh >= 1000000) return (kwh / 1000000).toFixed(2) + " GWh";
+      if (kwh >= 10000) return (kwh / 1000).toFixed(1) + " MWh";
+      return Math.round(kwh).toLocaleString() + " kWh";
+    }
+
+    /* =========================================================================
+       2. CANVAS 2.5D INTERACTIVE ISOMETRIC ENGINE (INSTANT, 100% OFFLINE SAFE)
+       ========================================================================= */
+    const isoCanvas = document.getElementById("canvas-iso");
+    const isoCtx = isoCanvas.getContext("2d");
+
+    function project3D(x, y, z, cx, cy, scale) {
+      const cyaw = Math.cos(STATE.camYaw), syaw = Math.sin(STATE.camYaw);
+      const cp = Math.cos(STATE.camPitch), sp = Math.sin(STATE.camPitch);
+      const rx = x * cyaw - z * syaw;
+      const rz = x * syaw + z * cyaw;
+      const py = y * cp - rz * sp;
+      const pz = y * sp + rz * cp;
+      const persp = 42 / Math.max(12, 42 - pz * 0.48);
+      return { x: cx + rx * scale * persp, y: cy - py * scale * persp, depth: pz };
+    }
+
+    function drawPoly(pts, fill, stroke, lineW) {
+      isoCtx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? isoCtx.moveTo(p.x, p.y) : isoCtx.lineTo(p.x, p.y)));
+      isoCtx.closePath();
+      if (fill) { isoCtx.fillStyle = fill; isoCtx.fill(); }
+      if (stroke) { isoCtx.strokeStyle = stroke; isoCtx.lineWidth = lineW || 1; isoCtx.stroke(); }
+    }
+
+    function renderIsoScene(site, instant) {
+      const stage = document.getElementById("viewport-stage");
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
+      if (isoCanvas.width !== w * dpr || isoCanvas.height !== h * dpr) {
+        isoCanvas.width = w * dpr;
+        isoCanvas.height = h * dpr;
+      }
+      isoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const sunEl = instant.sun.elDeg;
+      const dayT = Math.max(0, Math.min(1, (sunEl + 4) / 48));
+      const duskT = sunEl > -2 && sunEl < 18 ? Math.sin(Math.max(0, (sunEl + 2) / 20) * Math.PI) : 0;
+
+      // Dynamic Sky Gradient
+      const sky = isoCtx.createLinearGradient(0, 0, 0, h);
+      if (sunEl <= 0) {
+        sky.addColorStop(0, "#060c16");
+        sky.addColorStop(1, "#122136");
+      } else {
+        const topR = Math.round(16 + dayT * 38);
+        const topG = Math.round(32 + dayT * 92);
+        const topB = Math.round(62 + dayT * 145);
+        const horR = Math.round(40 + dayT * 148 + duskT * 65);
+        const horG = Math.round(60 + dayT * 152 + duskT * 32);
+        const horB = Math.round(88 + dayT * 142 - duskT * 35);
+        sky.addColorStop(0, `rgb(${topR},${topG},${topB})`);
+        sky.addColorStop(0.62, `rgb(${Math.min(245, horR)},${Math.min(245, horG)},${Math.min(250, horB)})`);
+        sky.addColorStop(1, "#111c28");
+      }
+      isoCtx.fillStyle = sky;
+      isoCtx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.60;
+      const scale = Math.min(w, h) * 0.036 * STATE.camZoom;
+      const proj = (x, y, z) => project3D(x, y, z, cx, cy, scale);
+
+      // Alpine Copernicus Horizon Ring for Findeln / Zermatt
+      const isAlpine = site.id === "findeln" || site.id === "zermatt";
+      if (isAlpine) {
+        const ridgePts = [];
+        for (let i = 0; i <= 36; i++) {
+          const az = (i % 36) * 10;
+          const azR = az * Math.PI / 180;
+          const hDeg = getHorizonDeg(site.id, az);
+          const dist = 22;
+          const rx = Math.sin(azR) * dist;
+          const rz = -Math.cos(azR) * dist;
+          const ry = Math.tan(hDeg * Math.PI / 180) * dist * 0.42;
+          ridgePts.push({ p: proj(rx, ry, rz), base: proj(rx, -0.5, rz), depth: proj(rx, ry, rz).depth });
+        }
+        isoCtx.beginPath();
+        let started = false;
+        for (let i = 0; i < ridgePts.length; i++) {
+          if (ridgePts[i].depth < 6) {
+            if (!started) { isoCtx.moveTo(ridgePts[i].p.x, ridgePts[i].p.y); started = true; }
+            else isoCtx.lineTo(ridgePts[i].p.x, ridgePts[i].p.y);
+          }
+        }
+        if (started) {
+          isoCtx.lineTo(w, h);
+          isoCtx.lineTo(0, h);
+          isoCtx.closePath();
+          const mGrad = isoCtx.createLinearGradient(0, h * 0.15, 0, h * 0.72);
+          mGrad.addColorStop(0, sunEl > 2 ? "rgba(222,232,244,0.82)" : "rgba(50,68,90,0.7)");
+          mGrad.addColorStop(0.45, sunEl > 2 ? "rgba(116,104,88,0.88)" : "rgba(28,39,54,0.85)");
+          mGrad.addColorStop(1, "rgba(38,48,60,0.92)");
+          isoCtx.fillStyle = mGrad;
+          isoCtx.fill();
+        }
+      }
+
+      // Ground / Water Plane
+      const isFpv = STATE.mode === "floating_pv";
+      const gSize = 11.5;
+      const gCorners = [proj(-gSize, 0, -gSize), proj(gSize, 0, -gSize), proj(gSize, 0, gSize), proj(-gSize, 0, gSize)];
+      const groundFill = isFpv
+        ? (sunEl > 2 ? "#0d4a6e" : "#08273c")
+        : (isAlpine ? (sunEl > 2 ? "#7a775b" : "#30363c") : (sunEl > 2 ? "#3b4752" : "#1d2630"));
+      drawPoly(gCorners, groundFill, isFpv ? "#38bdf866" : "#94a3b855", 1.2);
+
+      // Subtle Grid / Water Ripples
+      isoCtx.strokeStyle = isFpv ? "rgba(56,189,248,0.18)" : "rgba(226,232,240,0.12)";
+      isoCtx.lineWidth = 1;
+      for (let g = -10; g <= 10; g += 2.5) {
+        const a = proj(g, 0.02, -gSize), b = proj(g, 0.02, gSize);
+        isoCtx.beginPath(); isoCtx.moveTo(a.x, a.y); isoCtx.lineTo(b.x, b.y); isoCtx.stroke();
+        const c = proj(-gSize, 0.02, g), d = proj(gSize, 0.02, g);
+        isoCtx.beginPath(); isoCtx.moveTo(c.x, c.y); isoCtx.lineTo(d.x, d.y); isoCtx.stroke();
+      }
+
+      // Compass Labels (N = -Z, S = +Z, E = +X, W = -X)
+      isoCtx.font = "600 11px JetBrains Mono, monospace";
+      isoCtx.textAlign = "center";
+      [
+        { t: "N", x: 0, z: -12.4, c: "#94a3b8" },
+        { t: "S", x: 0, z: 12.4, c: "#fbbf24" },
+        { t: "E", x: 12.4, z: 0, c: "#94a3b8" },
+        { t: "W", x: -12.4, z: 0, c: "#94a3b8" }
+      ].forEach(cp => {
+        const p = proj(cp.x, 0.1, cp.z);
+        isoCtx.fillStyle = cp.c;
+        isoCtx.fillText(cp.t, p.x, p.y);
+      });
+
+      // Sun Vector (Azimuth 0=N -> -Z, 90=E -> +X, 180=S -> +Z, 270=W -> -X)
+      const sEl = Math.max(0.05, instant.sun.elRad);
+      const sAz = instant.sun.azRad;
+      const sx = Math.cos(sEl) * Math.sin(sAz);
+      const sy = Math.sin(sEl);
+      const sz = -Math.cos(sEl) * Math.cos(sAz);
+
+      // Solar Arc Trajectory in Sky
+      isoCtx.beginPath();
+      let arcStarted = false;
+      for (let hr = 5.5; hr <= 20.5; hr += 0.5) {
+        const sp = computeSolarPosition(site.lat, STATE.month, hr);
+        if (sp.elDeg > 0) {
+          const R = 14.5;
+          const ax = Math.cos(sp.elRad) * Math.sin(sp.azRad) * R;
+          const ay = Math.sin(sp.elRad) * R;
+          const az = -Math.cos(sp.elRad) * Math.cos(sp.azRad) * R;
+          const ap = proj(ax, ay, az);
+          if (!arcStarted) { isoCtx.moveTo(ap.x, ap.y); arcStarted = true; }
+          else isoCtx.lineTo(ap.x, ap.y);
+        }
+      }
+      isoCtx.strokeStyle = "rgba(251,191,36,0.42)";
+      isoCtx.setLineDash([4, 4]);
+      isoCtx.lineWidth = 1.4;
+      isoCtx.stroke();
+      isoCtx.setLineDash([]);
+
+      // Draw Sun Sphere
+      if (sunEl > 0) {
+        const sunP = proj(sx * 14.5, sy * 14.5, sz * 14.5);
+        const glow = isoCtx.createRadialGradient(sunP.x, sunP.y, 2, sunP.x, sunP.y, 24);
+        glow.addColorStop(0, "rgba(254,240,138,1)");
+        glow.addColorStop(0.35, "rgba(251,191,36,0.65)");
+        glow.addColorStop(1, "rgba(251,191,36,0)");
+        isoCtx.fillStyle = glow;
+        isoCtx.beginPath(); isoCtx.arc(sunP.x, sunP.y, 24, 0, Math.PI * 2); isoCtx.fill();
+
+        const ctr = proj(0, 1.0, 0);
+        isoCtx.beginPath(); isoCtx.moveTo(sunP.x, sunP.y); isoCtx.lineTo(ctr.x, ctr.y);
+        isoCtx.strokeStyle = instant.terrainBlocked ? "rgba(148,163,184,0.35)" : "rgba(251,191,36,0.28)";
+        isoCtx.setLineDash([5, 5]);
+        isoCtx.lineWidth = 1.1;
+        isoCtx.stroke();
+        isoCtx.setLineDash([]);
+      }
+
+      // Shadow projection helper
+      const castShadow = (x, y, z) => {
+        if (sunEl <= 1 || instant.terrainBlocked) return proj(x, 0.03, z);
+        const t = Math.min(18, y / Math.max(0.14, sy));
+        return proj(x - sx * t, 0.03, z - sz * t);
+      };
+
+      // Preset structure geometry (Balcony terrace / Rooftop house / LiFePO4 ESS container)
+      const preset = PRESETS[STATE.presetId];
+      if (preset.sceneKind === "balcony") {
+        // Balcony concrete slab & glass railing
+        const slab = [proj(-4.5, 0.05, -2.5), proj(4.5, 0.05, -2.5), proj(4.5, 0.05, 2.5), proj(-4.5, 0.05, 2.5)];
+        drawPoly(slab, "#64748b", "#94a3b8", 1.2);
+      } else if (preset.sceneKind === "rooftop") {
+        // Simple house base under arrays
+        const baseTop = [proj(-5.8, 1.4, -3.5), proj(5.8, 1.4, -3.5), proj(5.8, 1.4, 3.5), proj(-5.8, 1.4, 3.5)];
+        const wallF = [proj(-5.8, 0, 3.5), proj(5.8, 0, 3.5), proj(5.8, 1.4, 3.5), proj(-5.8, 1.4, 3.5)];
+        const wallS = [proj(5.8, 0, -3.5), proj(5.8, 0, 3.5), proj(5.8, 1.4, 3.5), proj(5.8, 1.4, -3.5)];
+        drawPoly(wallF, "#475569", "#334155", 1);
+        drawPoly(wallS, "#334155", "#1e293b", 1);
+        drawPoly(baseTop, "#5b483d", "#7c6558", 1.2);
+      }
+
+      // LiFePO4 ESS Battery Container (if essKwh > 0)
+      if (STATE.essKwh > 0) {
+        const ex = 7.4, ez = -3.8, ew = 2.0, ed = 1.2, eh = 1.5;
+        if (sunEl > 1 && !instant.terrainBlocked) {
+          drawPoly([proj(ex, 0.03, ez), proj(ex + ew, 0.03, ez), castShadow(ex + ew, eh, ez + ed), castShadow(ex, eh, ez + ed)], "rgba(4,9,16,0.34)");
+        }
+        drawPoly([proj(ex, 0, ez + ed), proj(ex + ew, 0, ez + ed), proj(ex + ew, eh, ez + ed), proj(ex, eh, ez + ed)], "#1e293b", "#2dd4bf", 1.1);
+        drawPoly([proj(ex + ew, 0, ez), proj(ex + ew, 0, ez + ed), proj(ex + ew, eh, ez + ed), proj(ex + ew, eh, ez)], "#0f172a", "#2dd4bf88", 1);
+        drawPoly([proj(ex, eh, ez), proj(ex + ew, eh, ez), proj(ex + ew, eh, ez + ed), proj(ex, eh, ez + ed)], "#334155", "#2dd4bf", 1);
+        const ep = proj(ex + ew * 0.5, eh + 0.5, ez + ed * 0.5);
+        isoCtx.fillStyle = "#5eead4";
+        isoCtx.font = "600 10px JetBrains Mono, monospace";
+        isoCtx.fillText("ESS", ep.x, ep.y);
+      }
+
+      // 3D PV Array Rows
+      const rows = preset.sceneKind === "balcony" ? 1 : (preset.sceneKind === "rooftop" ? 2 : (preset.sceneKind === "alpine" ? 5 : 4));
+      const cols = preset.sceneKind === "balcony" ? 2 : (preset.sceneKind === "rooftop" ? 4 : (preset.sceneKind === "alpine" ? 6 : 5));
+      const baseElev = preset.sceneKind === "rooftop" ? 1.55 : (isFpv ? 0.35 : 0.72);
+      const tiltR = STATE.tilt * Math.PI / 180;
+      const yawR = (STATE.az - 180) * Math.PI / 180;
+      const pW = preset.sceneKind === "balcony" ? 2.4 : 1.65;
+      const pL = preset.sceneKind === "balcony" ? 1.5 : 1.35;
+      const rowGap = preset.sceneKind === "rooftop" ? 2.6 : 2.95;
+      const colGap = pW + 0.32;
+
+      const panels = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ox = (c - (cols - 1) / 2) * colGap;
+          const oz = (r - (rows - 1) / 2) * rowGap;
+          const dx = Math.cos(yawR) * (pW / 2), dzX = Math.sin(yawR) * (pW / 2);
+          const halfHoriz = Math.cos(tiltR) * (pL / 2);
+          const halfVert = Math.sin(tiltR) * (pL / 2);
+          const nx = -Math.sin(yawR) * halfHoriz, nz = Math.cos(yawR) * halfHoriz;
+
+          const c0 = { x: ox - dx - nx, y: baseElev + halfVert, z: oz - dzX - nz };
+          const c1 = { x: ox + dx - nx, y: baseElev + halfVert, z: oz + dzX - nz };
+          const c2 = { x: ox + dx + nx, y: baseElev - halfVert + 0.2, z: oz + dzX + nz };
+          const c3 = { x: ox - dx + nx, y: baseElev - halfVert + 0.2, z: oz - dzX + nz };
+          const centerDepth = proj(ox, baseElev, oz).depth;
+          panels.push({ ox, oz, c0, c1, c2, c3, depth: centerDepth });
+        }
+      }
+      panels.sort((a, b) => a.depth - b.depth);
+
+      // Draw panel shadows first
+      if (sunEl > 1 && !instant.terrainBlocked) {
+        panels.forEach(m => {
+          const sh = [castShadow(m.c0.x, m.c0.y, m.c0.z), castShadow(m.c1.x, m.c1.y, m.c1.z), castShadow(m.c2.x, m.c2.y, m.c2.z), castShadow(m.c3.x, m.c3.y, m.c3.z)];
+          drawPoly(sh, "rgba(4, 10, 18, 0.36)");
+        });
+      }
+
+      // Draw FPV pontoons or steel supports + PV modules
+      const litRatio = Math.min(1, instant.poa / 1050);
+      const cellR = Math.round(14 + litRatio * 18);
+      const cellG = Math.round(42 + litRatio * 68);
+      const cellB = Math.round(78 + litRatio * 88);
+      const panelFill = `rgb(${cellR},${cellG},${cellB})`;
+
+      panels.forEach(m => {
+        // Support strut / pontoon
+        const legBot = proj(m.ox, preset.sceneKind === "rooftop" ? 1.4 : 0, m.oz);
+        const legTop = proj(m.ox, baseElev, m.oz);
+        isoCtx.beginPath(); isoCtx.moveTo(legBot.x, legBot.y); isoCtx.lineTo(legTop.x, legTop.y);
+        isoCtx.strokeStyle = isFpv ? "#94a3b8" : "#cbd5e1";
+        isoCtx.lineWidth = isFpv ? 3.2 : 2;
+        isoCtx.stroke();
+
+        const pts = [proj(m.c0.x, m.c0.y, m.c0.z), proj(m.c1.x, m.c1.y, m.c1.z), proj(m.c2.x, m.c2.y, m.c2.z), proj(m.c3.x, m.c3.y, m.c3.z)];
+        drawPoly(pts, panelFill, "#cbd5e1", 1.15);
+
+        // Cell grid divider line
+        const mTop = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+        const mBot = { x: (pts[2].x + pts[3].x) * 0.5, y: (pts[2].y + pts[3].y) * 0.5 };
+        isoCtx.beginPath(); isoCtx.moveTo(mTop.x, mTop.y); isoCtx.lineTo(mBot.x, mBot.y);
+        isoCtx.strokeStyle = "rgba(186,230,253,0.34)";
+        isoCtx.lineWidth = 0.8;
+        isoCtx.stroke();
+      });
+
+      // 3D Parametric Obstacle (South-Southwest)
+      if (STATE.obsH > 0.1) {
+        const bx = -6.8, bz = 6.2, bw = 2.4, bd = 2.2;
+        const bh = STATE.obsH * 0.42;
+        if (sunEl > 1 && !instant.terrainBlocked) {
+          const shObs = [
+            proj(bx, 0.04, bz), proj(bx + bw, 0.04, bz),
+            castShadow(bx + bw, bh, bz), castShadow(bx + bw, bh, bz + bd), castShadow(bx, bh, bz + bd), proj(bx, 0.04, bz + bd)
+          ];
+          drawPoly(shObs, "rgba(2, 6, 14, 0.48)");
+        }
+        drawPoly([proj(bx, 0, bz + bd), proj(bx + bw, 0, bz + bd), proj(bx + bw, bh, bz + bd), proj(bx, bh, bz + bd)], "#64748b", "#94a3b8", 1);
+        drawPoly([proj(bx + bw, 0, bz), proj(bx + bw, 0, bz + bd), proj(bx + bw, bh, bz + bd), proj(bx + bw, bh, bz)], "#475569", "#94a3b8", 1);
+        drawPoly([proj(bx, bh, bz), proj(bx + bw, bh, bz), proj(bx + bw, bh, bz + bd), proj(bx, bh, bz + bd)], "#94a3b8", "#e2e8f0", 1);
+        const lp = proj(bx + bw * 0.5, bh + 0.55, bz + bd * 0.5);
+        isoCtx.fillStyle = "#fde68a";
+        isoCtx.font = "600 10px JetBrains Mono, monospace";
+        isoCtx.fillText(`Obstacle ${STATE.obsH.toFixed(1)}m`, lp.x, lp.y);
+      }
+    }
+
+    // Mouse & touch orbit interaction for Canvas 2.5D
+    let isoDragging = false, isoLastX = 0, isoLastY = 0;
+    isoCanvas.addEventListener("pointerdown", e => {
+      isoDragging = true; isoLastX = e.clientX; isoLastY = e.clientY;
+      isoCanvas.setPointerCapture(e.pointerId);
+    });
+    isoCanvas.addEventListener("pointermove", e => {
+      if (!isoDragging) return;
+      STATE.camYaw += (e.clientX - isoLastX) * 0.008;
+      STATE.camPitch = Math.max(0.14, Math.min(1.15, STATE.camPitch + (e.clientY - isoLastY) * 0.006));
+      isoLastX = e.clientX; isoLastY = e.clientY;
+      refresh3DOnly();
+    });
+    isoCanvas.addEventListener("pointerup", () => { isoDragging = false; });
+    isoCanvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      STATE.camZoom = Math.max(0.68, Math.min(1.6, STATE.camZoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+      refresh3DOnly();
+    }, { passive: false });
+
+    /* =========================================================================
+       3. PROGRESSIVE THREE.JS WEBGL 3D ENGINE (AUTO FALLBACK TO 2.5D IF OFFLINE)
+       ========================================================================= */
+    let threeApp = null;
+
+    async function initThreeProgressive() {
+      const timeoutMs = 4500;
+      try {
+        const loadPromise = Promise.all([
+          import("three"),
+          import("three/addons/controls/OrbitControls.js")
+        ]);
+        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("CDN timeout")), timeoutMs));
+        const [THREE, { OrbitControls }] = await Promise.race([loadPromise, timeoutPromise]);
+
+        const mount = document.getElementById("webgl-mount");
+        const stage = document.getElementById("viewport-stage");
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        mount.innerHTML = "";
+        mount.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x88b4df);
+        scene.fog = new THREE.FogExp2(0x98bddf, 0.011);
+
+        const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.2, 240);
+        camera.position.set(17, 11.5, 19);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.maxPolarAngle = Math.PI * 0.485;
+        controls.minDistance = 7;
+        controls.maxDistance = 48;
+        controls.target.set(0, 1.0, 0);
+
+        const hemi = new THREE.HemisphereLight(0xcbe5ff, 0x4b5563, 0.72);
+        scene.add(hemi);
+
+        const sunLight = new THREE.DirectionalLight(0xfff5e0, 2.3);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.camera.near = 1;
+        sunLight.shadow.camera.far = 90;
+        const d = 18;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        // Procedural monocrystalline silicon cell texture
+        const texCan = document.createElement("canvas");
+        texCan.width = 256; texCan.height = 256;
+        const tctx = texCan.getContext("2d");
+        tctx.fillStyle = "#123257";
+        tctx.fillRect(0, 0, 256, 256);
+        tctx.strokeStyle = "rgba(186,230,253,0.45)";
+        tctx.lineWidth = 2;
+        for (let i = 0; i <= 4; i++) {
+          tctx.beginPath(); tctx.moveTo(i * 64, 0); tctx.lineTo(i * 64, 256); tctx.stroke();
+        }
+        for (let j = 0; j <= 6; j++) {
+          tctx.beginPath(); tctx.moveTo(0, j * 42.6); tctx.lineTo(256, j * 42.6); tctx.stroke();
+        }
+        tctx.strokeStyle = "#cbd5e1";
+        tctx.lineWidth = 6;
+        tctx.strokeRect(3, 3, 250, 250);
+        const pvTex = new THREE.CanvasTexture(texCan);
+        pvTex.colorSpace = THREE.SRGBColorSpace;
+        const pvMat = new THREE.MeshStandardMaterial({ map: pvTex, roughness: 0.24, metalness: 0.32 });
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.45, metalness: 0.65 });
+        const pontoonMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.1 });
+
+        // Ground & Water planes
+        const landGeo = new THREE.PlaneGeometry(110, 110, 48, 48);
+        landGeo.rotateX(-Math.PI / 2);
+        const landMat = new THREE.MeshStandardMaterial({ color: 0x56616c, roughness: 0.92, metalness: 0.04 });
+        const landMesh = new THREE.Mesh(landGeo, landMat);
+        landMesh.receiveShadow = true;
+        scene.add(landMesh);
+
+        const waterGeo = new THREE.PlaneGeometry(110, 110, 32, 32);
+        waterGeo.rotateX(-Math.PI / 2);
+        const waterMat = new THREE.MeshStandardMaterial({ color: 0x0b4b6e, roughness: 0.14, metalness: 0.42 });
+        const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+        waterMesh.position.y = 0.02;
+        waterMesh.receiveShadow = true;
+        waterMesh.visible = false;
+        scene.add(waterMesh);
+
+        // Alpine Copernicus DEM Mountain Ring (36 azimuths with snowline vertex colors)
+        const alpineGroup = new THREE.Group();
+        const mGeo = new THREE.CylinderGeometry(52, 68, 1, 96, 8, true);
+        const mPos = mGeo.attributes.position;
+        const mColors = new Float32Array(mPos.count * 3);
+        const colLow = new THREE.Color(0x7c785c);
+        const colRock = new THREE.Color(0x6d6864);
+        const colSnow = new THREE.Color(0xe5edf5);
+        const tmpC = new THREE.Color();
+        for (let i = 0; i < mPos.count; i++) {
+          const vx = mPos.getX(i), vy = mPos.getY(i), vz = mPos.getZ(i);
+          let az = Math.atan2(vx, -vz) * 180 / Math.PI;
+          if (az < 0) az += 360;
+          const hDeg = getHorizonDeg("zermatt", az);
+          const ridgeH = Math.tan(hDeg * Math.PI / 180) * 32;
+          const jag = Math.sin(az * 0.28) * 2.2 + Math.cos(az * 0.62) * 1.1;
+          const frac = vy + 0.5;
+          const finalY = Math.max(-0.5, frac * (ridgeH + jag));
+          mPos.setY(i, finalY);
+          if (frac < 0.42) tmpC.lerpColors(colLow, colRock, frac / 0.42);
+          else tmpC.lerpColors(colRock, colSnow, Math.min(1, (frac - 0.42) / 0.48));
+          mColors[i * 3] = tmpC.r;
+          mColors[i * 3 + 1] = tmpC.g;
+          mColors[i * 3 + 2] = tmpC.b;
+        }
+        mGeo.setAttribute("color", new THREE.BufferAttribute(mColors, 3));
+        mGeo.computeVertexNormals();
+        const mMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide });
+        const mRing = new THREE.Mesh(mGeo, mMat);
+        alpineGroup.add(mRing);
+        scene.add(alpineGroup);
+
+        // Subtle Ground Grid & Compass Ring
+        const grid = new THREE.GridHelper(24, 12, 0x2dd4bf, 0x475569);
+        grid.position.y = 0.03;
+        grid.material.opacity = 0.28;
+        grid.material.transparent = true;
+        scene.add(grid);
+
+        // Dynamic Groups
+        const arrayGroup = new THREE.Group();
+        scene.add(arrayGroup);
+        const structureGroup = new THREE.Group();
+        scene.add(structureGroup);
+
+        // Obstacle Mesh
+        const obsMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.75 });
+        const obsMesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1, 2.4), obsMat);
+        obsMesh.castShadow = true;
+        obsMesh.receiveShadow = true;
+        scene.add(obsMesh);
+
+        // ESS Container Mesh
+        const essMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.3 });
+        const essMesh = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 1.3), essMat);
+        essMesh.position.set(8.2, 0.9, -4.2);
+        essMesh.castShadow = true;
+        essMesh.receiveShadow = true;
+        const essStripe = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.16, 1.34), new THREE.MeshBasicMaterial({ color: 0x2dd4bf }));
+        essStripe.position.y = 0.55;
+        essMesh.add(essStripe);
+        scene.add(essMesh);
+
+        // Sun Orb & Trajectory Line
+        const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(0.85, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        scene.add(sunOrb);
+        let arcLine = null;
+
+        let lastArraySig = "";
+
+        function rebuildArrays(preset, isFpv) {
+          const sig = `${preset.sceneKind}|${isFpv}|${STATE.tilt}|${STATE.az}`;
+          if (sig === lastArraySig) return;
+          lastArraySig = sig;
+          while (arrayGroup.children.length) arrayGroup.remove(arrayGroup.children[0]);
+          while (structureGroup.children.length) structureGroup.remove(structureGroup.children[0]);
+
+          const rows = preset.sceneKind === "balcony" ? 1 : (preset.sceneKind === "rooftop" ? 2 : (preset.sceneKind === "alpine" ? 5 : 4));
+          const cols = preset.sceneKind === "balcony" ? 2 : (preset.sceneKind === "rooftop" ? 4 : (preset.sceneKind === "alpine" ? 7 : 5));
+          const baseY = preset.sceneKind === "rooftop" ? 2.1 : (isFpv ? 0.48 : 0.95);
+          const pW = preset.sceneKind === "balcony" ? 2.3 : 1.75;
+          const pL = preset.sceneKind === "balcony" ? 1.45 : 1.35;
+          const rowGap = preset.sceneKind === "rooftop" ? 2.4 : 3.0;
+          const colGap = pW + 0.35;
+
+          if (preset.sceneKind === "rooftop") {
+            const house = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.85, 6.8), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.88 }));
+            house.position.set(0, 0.925, 0);
+            house.castShadow = true; house.receiveShadow = true;
+            structureGroup.add(house);
+          } else if (preset.sceneKind === "balcony") {
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.28, 4.4), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 }));
+            deck.position.set(0, 0.14, 0);
+            deck.receiveShadow = true;
+            structureGroup.add(deck);
+          }
+
+          const panelGeo = new THREE.BoxGeometry(pW, 0.07, pL);
+          const legGeo = new THREE.CylinderGeometry(0.05, 0.06, Math.max(0.3, baseY), 8);
+          const floatGeo = new THREE.BoxGeometry(pW + 0.22, 0.18, pL + 0.35);
+
+          const tiltR = STATE.tilt * Math.PI / 180;
+          const yawR = (180 - STATE.az) * Math.PI / 180;
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const ox = (c - (cols - 1) / 2) * colGap;
+              const oz = (r - (rows - 1) / 2) * rowGap;
+              const holder = new THREE.Group();
+              holder.position.set(ox, 0, oz);
+              holder.rotation.y = yawR;
+
+              if (isFpv) {
+                const floater = new THREE.Mesh(floatGeo, pontoonMat);
+                floater.position.y = 0.09;
+                floater.receiveShadow = true;
+                holder.add(floater);
+              } else {
+                const leg = new THREE.Mesh(legGeo, frameMat);
+                leg.position.y = (preset.sceneKind === "rooftop" ? 1.85 : 0) + (baseY - (preset.sceneKind === "rooftop" ? 1.85 : 0)) * 0.5;
+                holder.add(leg);
+              }
+
+              const panel = new THREE.Mesh(panelGeo, pvMat);
+              panel.position.y = baseY;
+              panel.rotation.x = tiltR;
+              panel.castShadow = true;
+              panel.receiveShadow = true;
+              holder.add(panel);
+              arrayGroup.add(holder);
+            }
+          }
+        }
+
+        function updateThree(site, instant) {
+          const preset = PRESETS[STATE.presetId];
+          const isFpv = STATE.mode === "floating_pv";
+          const isAlpine = site.id === "findeln" || site.id === "zermatt";
+
+          landMesh.visible = !isFpv;
+          waterMesh.visible = isFpv;
+          alpineGroup.visible = isAlpine;
+          landMat.color.setHex(isAlpine ? 0x8e8867 : 0x4f5b66);
+
+          rebuildArrays(preset, isFpv);
+
+          // Obstacle
+          if (STATE.obsH > 0.1) {
+            obsMesh.visible = true;
+            const h = STATE.obsH * 0.45;
+            obsMesh.scale.set(1, h, 1);
+            obsMesh.position.set(-7.2, h * 0.5, 6.4);
+          } else {
+            obsMesh.visible = false;
+          }
+          essMesh.visible = STATE.essKwh > 0;
+
+          // Sun position & sky atmosphere
+          const sunEl = instant.sun.elDeg;
+          const R = 24;
+          const sx = Math.cos(instant.sun.elRad) * Math.sin(instant.sun.azRad) * R;
+          const sy = Math.sin(instant.sun.elRad) * R;
+          const sz = -Math.cos(instant.sun.elRad) * Math.cos(instant.sun.azRad) * R;
+
+          sunOrb.visible = sunEl > 0;
+          sunOrb.position.set(sx, Math.max(0.5, sy), sz);
+          sunLight.position.set(sx, Math.max(1, sy), sz);
+
+          if (sunEl <= 0) {
+            sunLight.intensity = 0.08;
+            hemi.intensity = 0.25;
+            scene.background.setHex(0x0b1422);
+            scene.fog.color.setHex(0x0b1422);
+          } else {
+            const elevT = Math.min(1, sunEl / 45);
+            sunLight.intensity = instant.terrainBlocked ? 0.55 : (0.9 + elevT * 1.75);
+            sunLight.color.setHSL(0.10 + elevT * 0.03, 0.75 - elevT * 0.45, 0.78 + elevT * 0.2);
+            hemi.intensity = 0.45 + elevT * 0.45;
+            const skyC = new THREE.Color().setHSL(0.57, 0.44, 0.28 + elevT * 0.44);
+            scene.background.copy(skyC);
+            scene.fog.color.copy(skyC);
+          }
+
+          // Rebuild Solar Arc Line
+          if (arcLine) { scene.remove(arcLine); arcLine.geometry.dispose(); }
+          const pts = [];
+          for (let hr = 5.5; hr <= 20.5; hr += 0.35) {
+            const sp = computeSolarPosition(site.lat, STATE.month, hr);
+            if (sp.elDeg > 0) {
+              pts.push(new THREE.Vector3(
+                Math.cos(sp.elRad) * Math.sin(sp.azRad) * R,
+                Math.sin(sp.elRad) * R,
+                -Math.cos(sp.elRad) * Math.cos(sp.azRad) * R
+              ));
+            }
+          }
+          if (pts.length > 2) {
+            const g = new THREE.BufferGeometry().setFromPoints(pts);
+            arcLine = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.45 }));
+            scene.add(arcLine);
+          }
+        }
+
+        function resize() {
+          const r = stage.getBoundingClientRect();
+          const w = Math.max(300, Math.floor(r.width));
+          const h = Math.max(220, Math.floor(r.height));
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+
+        function resetCamera() {
+          camera.position.set(17, 11.5, 19);
+          controls.target.set(0, 1.0, 0);
+          controls.update();
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          if (STATE.useWebGL) {
+            controls.update();
+            renderer.render(scene, camera);
+          }
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        threeApp = { updateThree, resetCamera, resize };
+        STATE.webglReady = true;
+        STATE.useWebGL = true;
+        stage.classList.add("webgl-active");
+        document.getElementById("btn-engine-toggle").textContent = "WebGL 3D";
+        document.getElementById("hud-engine-status").textContent = "Three.js WebGL 3D · Drag to orbit · Scroll to zoom";
+        animate();
+        refresh3DOnly();
+      } catch (_) {
+        // Offline or WebGL unavailable: silently stay on Canvas 2.5D engine
+        STATE.webglReady = false;
+        STATE.useWebGL = false;
+        document.getElementById("btn-engine-toggle").textContent = "2.5D Iso";
+        document.getElementById("hud-engine-status").textContent = "Canvas 2.5D Offline Engine · Drag to rotate";
+      }
+    }
+
+    /* =========================================================================
+       4. CHARTS, TABLES, RO-CRATE PREVIEW & UI BINDINGS
+       ========================================================================= */
+    function renderDispatchChart(site, preset, effKwp) {
+      const capKw = effKwp * (STATE.capPct / 100.0);
+      const essKwh = STATE.essKwh;
+      const pvArr = [], chgArr = [], disArr = [], socArr = [];
+      let soc = essKwh > 0 ? essKwh * 0.20 : 0;
+      const maxSoc = essKwh * 0.95, minSoc = essKwh * 0.10;
+      const maxChgKw = essKwh * 0.50;
+      let peakKw = Math.max(1, effKwp * 0.95);
+
+      for (let hr = 0; hr < 24; hr++) {
+        const inst = computeInstantHour(site, STATE.mode, STATE.tilt, STATE.az, STATE.obsH, STATE.month, hr + 0.5, effKwp);
+        const pv = inst.acKw;
+        peakKw = Math.max(peakKw, pv);
+        let chg = 0, dis = 0;
+        if (essKwh > 0) {
+          if (pv > capKw) {
+            chg = Math.min(pv - capKw, maxChgKw, (maxSoc - soc) / 0.94);
+            soc += chg * 0.94;
+          } else if (hr >= 18 || hr <= 5) {
+            const targetLoad = effKwp * 0.18;
+            dis = Math.min(targetLoad, maxChgKw, (soc - minSoc) * 0.94);
+            soc -= dis / 0.94;
+          }
+        }
+        pvArr.push(pv); chgArr.push(chg); disArr.push(dis);
+        socArr.push(essKwh > 0 ? (soc / essKwh) * 100 : 0);
+      }
+
+      const x0 = 36, x1 = 414, y0 = 152, y1 = 22;
+      const xOf = hr => x0 + (hr / 23) * (x1 - x0);
+      const yOf = kw => y0 - (kw / peakKw) * (y0 - y1);
+      const ySoc = p => y0 - (p / 100) * (y0 - y1);
+
+      const pvPts = pvArr.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+      const pvArea = `${x0},${y0} ${pvPts} ${x1},${y0}`;
+      const socPts = socArr.map((v, i) => `${xOf(i).toFixed(1)},${ySoc(v).toFixed(1)}`).join(" ");
+      const capY = Math.max(y1, Math.min(y0, yOf(capKw)));
+      const curX = x0 + (Math.max(0, Math.min(23, STATE.solarHour)) / 23) * (x1 - x0);
+
+      const chgBars = chgArr.map((v, i) => {
+        if (v < 0.01) return "";
+        const bh = (v / peakKw) * (y0 - y1);
+        return `<rect x="${(xOf(i) - 4.5).toFixed(1)}" y="${(y0 - bh).toFixed(1)}" width="9" height="${bh.toFixed(1)}" rx="2" fill="var(--solar)" opacity="0.82" />`;
+      }).join("");
+
+      const hrTicks = [0, 6, 12, 18, 23].map(h => `<text x="${xOf(h).toFixed(1)}" y="170" font-size="9.5" text-anchor="middle" fill="var(--muted)">${String(h).padStart(2,"0")}h</text>`).join("");
+
+      document.getElementById("svg-dispatch").innerHTML = `
+        <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="var(--border)" />
+        <line x1="${x0}" y1="${capY.toFixed(1)}" x2="${x1}" y2="${capY.toFixed(1)}" stroke="var(--danger)" stroke-dasharray="4 3" opacity="0.72" />
+        <text x="${x1 - 2}" y="${Math.max(16, capY - 4).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--danger)">Cap ${fmtPower(capKw)}</text>
+        <polygon points="${pvArea}" fill="var(--accent)" opacity="0.18" />
+        ${chgBars}
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${pvPts}" />
+        ${essKwh > 0 ? `<polyline fill="none" stroke="var(--water)" stroke-width="1.8" stroke-dasharray="4 2" points="${socPts}" />` : ""}
+        <line x1="${curX.toFixed(1)}" y1="${y1 - 4}" x2="${curX.toFixed(1)}" y2="${y0}" stroke="var(--ink)" stroke-dasharray="2 2" opacity="0.6" />
+        <text x="4" y="26" font-size="9" fill="var(--muted)">${fmtPower(peakKw)}</text>
+        <text x="4" y="${y0 + 3}" font-size="9" fill="var(--muted)">0</text>
+        ${hrTicks}
+      `;
+    }
+
+    function renderBenchmarkTable(presetCfg, activeSiteId, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg) {
       const bmHeading = document.getElementById("bm-heading");
       const bmHead = document.getElementById("bm-head");
       const bmBody = document.getElementById("bm-body");
       const bmNote = document.getElementById("bm-note");
 
-      if (scaleCfg.id === "research" && Math.abs(customKwp - 100) < 0.01 && azDeg === 180) {
-        bmHeading.textContent = "Observed 4-Site EU PVGIS v5.3 Cross-Validation Matrix (`v0.1.0` Verified Offline)";
+      if (presetCfg.scaleGroup === "research" && Math.abs(customKwp - 100) < 0.01 && azDeg === 180) {
+        bmHeading.textContent = "Observed 6-Site EU PVGIS v5.3 and Alpine 2m LiDAR Matrix (100 kWp Verified Baseline)";
         bmHead.innerHTML = `
           <tr>
             <th>Site (DB)</th>
@@ -504,29 +2761,41 @@
             <th>Land Bifacial (PR)</th>
             <th>Floating PV Cooling</th>
             <th>3D Obstacle Shade</th>
-            <th>ESS Curtailment Recovery (LP Time)</th>
+            <th>ESS Curtailment Recovery (LP)</th>
           </tr>
         `;
         bmBody.innerHTML = BENCHMARK.map(s => `
-          <tr>
+          <tr class="${s.id === activeSiteId ? "row-active" : ""}">
             <td><strong>${s.name}</strong><br><small style="color:var(--muted)">${s.db}</small></td>
             <td>${s.hiPvcalc} vs ${s.poaHs} (${s.poaDelta >= 0 ? "+" : ""}${s.poaDelta}%)</td>
             <td>${s.pvcalcYield} vs ${s.hsMonoYield} (<strong>${s.yieldDelta >= 0 ? "+" : ""}${s.yieldDelta}%</strong>)</td>
             <td>${s.landBi} kWh/kWp (${(s.landPr * 100).toFixed(1)}%)</td>
-            <td>${s.dT.toFixed(2)} &deg;C (thermal +${s.pureThermalPct}%, net ${s.netFpvPct >= 0 ? "+" : ""}${s.netFpvPct}%)</td>
+            <td>${s.dT.toFixed(2)} °C (thermal +${s.pureThermalPct}%, net ${s.netFpvPct >= 0 ? "+" : ""}${s.netFpvPct}%)</td>
             <td>-${s.shade3dRefLoss}%</td>
             <td>${s.rec200.toFixed(0)}% of ${Math.round(s.curtNoEss65).toLocaleString()} kWh (${s.lpTime.toFixed(2)}s)</td>
           </tr>
         `).join("");
-        bmNote.innerHTML = `Notice full physics honesty: Floating PV delivers -3.59 to -5.77 &deg;C daytime cooling (+1.53% to +2.30% pure thermal gain), while dark water albedo (0.08 vs land 0.20) trades off rear-side bifacial bounce\u2014yielding +0.38% net gain in hot Seville and -0.22% to -0.68% in cooler climates.`;
+        bmNote.innerHTML = "Physics trade-off verified open: Floating PV lowers daytime cell temperatures by -3.59 to -5.77 °C (+1.53% to +2.30% thermal gain), while dark water albedo (0.08 vs land 0.20) reduces rear-side bifacial bounce, yielding +0.38% net gain in hot Seville and -0.22% to -0.68% in cooler climates.";
         return;
       }
 
-      const isBalcony = scaleCfg.id === "balcony";
-      bmHeading.textContent = isBalcony
-        ? "4-Site Citizen Balcony Solar Comparison (0.8 kWp + LiFePO4 \u2014 Anchored to EU PVGIS 100 kWp Physics)"
-        : "4-Site Home Rooftop / Community Microgrid Comparison (6 kWp + LiFePO4 \u2014 Anchored to EU PVGIS 100 kWp Physics)";
-      bmHead.innerHTML = `
+      const isBalcony = presetCfg.scaleGroup === "balcony";
+      const isResearchScaled = presetCfg.scaleGroup === "research";
+      bmHeading.textContent = isResearchScaled
+        ? `6-Site Scaled Plant Comparison (${customKwp.toLocaleString()} kWp, ${tilt}° Tilt, ${azDeg}° Azimuth)`
+        : (isBalcony
+          ? `6-Site Citizen Balcony Solar Comparison (${customKwp} kWp + LiFePO4)`
+          : `6-Site Home Rooftop / Community Comparison (${customKwp} kWp + LiFePO4)`);
+
+      bmHead.innerHTML = isResearchScaled ? `
+        <tr>
+          <th>Site (DB)</th>
+          <th>Annual AC Yield</th>
+          <th>P90 Exceedance</th>
+          <th>Daytime Cell Temp</th>
+          <th>Curtailment Recovery (${capPct}% Cap)</th>
+        </tr>
+      ` : `
         <tr>
           <th>Site (DB)</th>
           <th>Annual AC Yield (${customKwp} kWp)</th>
@@ -536,18 +2805,30 @@
           <th>CO2 Offset</th>
         </tr>
       `;
+
       bmBody.innerHTML = BENCHMARK.map(s => {
-        const res = computeScenario(s, scaleCfg, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg);
+        const res = computeScenario(s, presetCfg, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg);
         const isSel = s.id === activeSiteId;
+        const recCol = res.rawCurt < res.curtEps
+          ? "No Cap (0 kWh)"
+          : `${res.recPct.toFixed(0)}% of ${fmtEnergy(res.rawCurt)}`;
+        if (isResearchScaled) {
+          return `
+            <tr class="${isSel ? "row-active" : ""}">
+              <td><strong>${s.name}</strong><br><small style="color:var(--muted)">${s.db}${isSel ? " · Active" : ""}</small></td>
+              <td><strong>${fmtEnergy(res.totalAc)}/yr</strong><br><small style="color:var(--muted)">${res.specYield.toFixed(1)} kWh/kWp</small></td>
+              <td>${fmtEnergy(res.p90)}/yr</td>
+              <td>${res.cellTemp.toFixed(1)} °C</td>
+              <td>${recCol}</td>
+            </tr>
+          `;
+        }
         const selfCol = isBalcony
           ? `${Math.round(res.totalSelfUse).toLocaleString()} kWh/yr (<strong>${res.selfPct.toFixed(0)}%</strong>)`
           : `${Math.round(res.totalSelfUse).toLocaleString()} / ${Math.round(res.exportedAc).toLocaleString()} kWh (${res.selfPct.toFixed(0)}% self)`;
-        const recCol = res.rawCurt < res.curtEps
-          ? "No Cap (0 kWh)"
-          : `${res.recPct.toFixed(0)}% of ${Math.round(res.rawCurt).toLocaleString()} kWh`;
         return `
           <tr class="${isSel ? "row-active" : ""}">
-            <td><strong>${s.name}</strong><br><small style="color:var(--muted)">${s.db}${isSel ? " &middot; Selected" : ""}</small></td>
+            <td><strong>${s.name}</strong><br><small style="color:var(--muted)">${s.db}${isSel ? " · Active" : ""}</small></td>
             <td><strong>${Math.round(res.totalAc).toLocaleString()} kWh/yr</strong><br><small style="color:var(--muted)">${res.specYield.toFixed(1)} kWh/kWp</small></td>
             <td>${selfCol}</td>
             <td>${recCol}</td>
@@ -556,193 +2837,271 @@
           </tr>
         `;
       }).join("");
-      bmNote.innerHTML = `Deterministic scaled estimate anchored to the verified 100 kWp EU PVGIS v5.3 baseline (${isBalcony ? "&euro;0.32/kWh retail offset, &euro;0.00/kWh balcony export" : "&euro;0.32/kWh retail offset, &euro;0.08/kWh feed-in"}, 0.29 kg CO2/kWh; zero backend telemetry). Select <strong>Research / Commercial Baseline (100 kWp)</strong> above to view raw PVcalc, bifacial PR &amp; OpenFOAM cross-validation columns.`;
+
+      bmNote.innerHTML = isResearchScaled
+        ? "Deterministic scaling anchored to the verified 100 kWp EU PVGIS v5.3 physics baseline. Select <strong>Research 100 kWp</strong> to display raw PVcalc, bifacial PR and OpenFOAM columns."
+        : `Deterministic scaled estimate anchored to the verified 100 kWp EU PVGIS v5.3 baseline (${isBalcony ? "€0.32/kWh offset, €0.00/kWh export" : "€0.32/kWh offset, €0.08/kWh feed-in"}, 0.29 kg CO2/kWh, zero telemetry).`;
     }
 
-    function setScaleMode(newScale) {
-      if (!SCALE_MODES[newScale]) return;
-      currentScale = newScale;
-      const cfg = SCALE_MODES[newScale];
-
-      document.querySelectorAll(".preset-btn").forEach(btn => {
-        const active = btn.dataset.scale === newScale;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-
-      const rngEss = document.getElementById("rng-ess");
-      rngEss.min = String(cfg.essMin);
-      rngEss.max = String(cfg.essMax);
-      rngEss.step = String(cfg.essStep);
-      rngEss.value = String(cfg.essDefault);
-
-      const rngCap = document.getElementById("rng-cap");
-      rngCap.min = String(cfg.capMin);
-      rngCap.max = String(cfg.capMax);
-      rngCap.step = String(cfg.capStep);
-      rngCap.value = String(cfg.capDefault);
-
-      document.getElementById("lbl-cap-text").textContent = cfg.capLabel;
-      document.getElementById("lbl-ess-text").textContent = cfg.essLabel;
-
-      const selMode = document.getElementById("sel-mode");
-      Array.from(selMode.options).forEach(opt => {
-        if (cfg.modeLabels[opt.value]) opt.textContent = cfg.modeLabels[opt.value];
-      });
-      if (newScale !== "research" && selMode.value === "floating_pv") {
-        selMode.value = "open_rack";
+    function buildAuditPayload(site, res) {
+      if (STATE.auditTab === "rocrate") {
+        return {
+          "@context": "https://w3id.org/ro/crate/1.1/context",
+          "@graph": [
+            {
+              "@id": "ro-crate-metadata.json",
+              "@type": "CreativeWork",
+              "conformsTo": { "@id": "https://w3id.org/ro/crate/1.1" },
+              "about": { "@id": "./" }
+            },
+            {
+              "@id": "./",
+              "@type": "Dataset",
+              "name": `HelioStack Bankable Simulation Audit: ${site.name}`,
+              "version": "0.3.2",
+              "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+              "identifier": "https://doi.org/10.5281/zenodo.24491741",
+              "hasPart": [
+                { "@id": "audit_report.json" },
+                { "@id": "bankable_report.html" },
+                { "@id": "repro-manifest.json" }
+              ]
+            },
+            { "@id": "audit_report.json", "@type": "File", "encodingFormat": "application/json" },
+            { "@id": "bankable_report.html", "@type": "File", "encodingFormat": "text/html" },
+            { "@id": "repro-manifest.json", "@type": "File", "encodingFormat": "application/json" }
+          ]
+        };
       }
-
-      document.getElementById("main-heading").textContent = cfg.mainHeading;
-      document.getElementById("monthly-heading").textContent = cfg.monthlyHeading;
-      document.getElementById("ctrl-note").textContent = cfg.ctrlNote;
-      const inpKwp = document.getElementById("inp-kwp");
-      if (inpKwp) inpKwp.value = String(cfg.dcKwp);
-
-      update();
+      const foamSha = STATE.mode === "floating_pv"
+        ? "5cf9d50970dad5c57ae32bdb9baf67e15c318c5f01c847e0a2c83a0f576c9d5f"
+        : "0d6aac8049e24c1ac556d1177f87b1f49ceb8a015e739eaf6529b1398345fddc";
+      return {
+        "schema": "heliostack.repro-manifest.v1",
+        "engine_version": "0.3.2",
+        "license": "AGPL-3.0-or-later",
+        "runtime_environment": {
+          "external_llm_used_at_runtime": false,
+          "deterministic_physics_solver": "pvlib_single_diode + openfoam14_surrogate + scipy_highs_lp"
+        },
+        "scenario": {
+          "site": site.name,
+          "weather_db": site.db,
+          "dc_capacity_kwp": Number(res.effKwp.toFixed(2)),
+          "mounting_mode": STATE.mode,
+          "tilt_deg": STATE.tilt,
+          "azimuth_deg": STATE.az,
+          "obstacle_height_m": STATE.obsH,
+          "grid_export_cap_pct": STATE.capPct,
+          "ess_capacity_kwh": STATE.essKwh,
+          "annual_ac_kwh": Math.round(res.totalAc),
+          "p90_kwh": Math.round(res.p90),
+          "daytime_cell_temp_c": Number(res.cellTemp.toFixed(2))
+        },
+        "weather_provenance": {
+          "source": site.db,
+          "payload_sha256": site.tmySha
+        },
+        "verified_validation_digests": {
+          "openfoam14_2ms_log_sha256": foamSha,
+          "eu_cyprus_phaethon_zenodo_10816826_sha256": "a88940f89c46b95c6ecc3e91ca27d902ff1ea7233cb722a101d275d719e752f7"
+        }
+      };
     }
 
-    function update() {
-      const scaleCfg = SCALE_MODES[currentScale];
-      const site = BENCHMARK.find(x => x.id === document.getElementById("sel-site").value);
-      const mode = document.getElementById("sel-mode").value;
-      const tilt = Number(document.getElementById("rng-tilt").value);
-      const azDeg = Number(document.getElementById("rng-az").value);
-      const customKwp = Math.max(0.5, Number(document.getElementById("inp-kwp").value) || scaleCfg.dcKwp);
-      const obsH = Number(document.getElementById("rng-obs").value);
-      const capPct = Number(document.getElementById("rng-cap").value);
-      const essKwh = Number(document.getElementById("rng-ess").value);
+    function refresh3DOnly() {
+      const site = BENCHMARK.find(x => x.id === STATE.siteId) || BENCHMARK[0];
+      const instant = computeInstantHour(site, STATE.mode, STATE.tilt, STATE.az, STATE.obsH, STATE.month, STATE.solarHour, STATE.kwp);
 
-      document.getElementById("lbl-kwp").textContent = (customKwp >= 100 ? Math.round(customKwp).toLocaleString() : customKwp.toFixed(1)) + " kWp";
-      document.getElementById("lbl-tilt").textContent = tilt + " deg";
-      document.getElementById("lbl-az").textContent = azDeg + " deg";
-      document.getElementById("lbl-obs").textContent = obsH.toFixed(1) + " m";
-      document.getElementById("lbl-cap").textContent = capPct + "%";
-      document.getElementById("lbl-ess").textContent = (Number.isInteger(essKwh) ? essKwh : essKwh.toFixed(1)) + " kWh";
+      // Update HUD
+      const modeName = STATE.mode === "floating_pv" ? "FLOATING PV" : (STATE.mode === "convective_land" ? "CONVECTIVE" : "LAND RACK");
+      const kwpStr = STATE.kwp >= 1000 ? `${(STATE.kwp / 1000).toFixed(1)} MWp` : `${STATE.kwp >= 100 ? Math.round(STATE.kwp) : STATE.kwp.toFixed(1)} kWp`;
+      document.getElementById("hud-title").textContent = `${site.name.toUpperCase()} · ${kwpStr} · ${modeName}`;
+      document.getElementById("hud-sun").textContent = instant.sun.elDeg > 0
+        ? `El ${instant.sun.elDeg.toFixed(1)}° Az ${instant.sun.azDeg.toFixed(1)}°`
+        : "Below Horizon";
+      document.getElementById("hud-poa").textContent = `${Math.round(instant.poa)} W/m²`;
+      document.getElementById("hud-ac").textContent = fmtPower(instant.acKw);
+      const dtStr = STATE.mode === "floating_pv" && instant.poa > 50 ? ` (${instant.deltaT.toFixed(1)}°C)` : "";
+      document.getElementById("hud-tcell").textContent = `${instant.tCell.toFixed(1)} °C${dtStr}`;
 
-      const res = computeScenario(site, scaleCfg, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg);
+      const shadeState = instant.sun.elDeg <= 0
+        ? "Nighttime · Standby"
+        : (instant.terrainBlocked
+          ? `Alpine Terrain Shadow (Hor ${instant.horizonDeg.toFixed(1)}°)`
+          : (instant.obsBlocked ? `Obstacle Shade Active (${STATE.obsH.toFixed(1)} m)` : `Direct Sun · Albedo ${instant.albedo.toFixed(2)}`));
+      document.getElementById("hud-shade-status").textContent = shadeState;
 
-      const banner = document.getElementById("scale-banner");
-      if (scaleCfg.id === "research") {
-        banner.className = "scale-banner";
-        banner.innerHTML = `<span><strong>Verified 100 kWp Baseline:</strong> Exact EU PVGIS v5.3, 3D shade &amp; HiGHS LiFePO4 dispatch reference.</span><span class="scale-pill">100% Local Browser &middot; 0% Telemetry</span>`;
-        document.getElementById("kpis").innerHTML = [
-          { k: "Specific Yield", v: res.specYield.toFixed(1) + " kWh/kWp" },
-          { k: "P90 Exceedance", v: (res.p90 / 1000).toFixed(1) + " MWh/yr" },
-          { k: "Daytime Cell Temp", v: res.cellTemp.toFixed(1) + " &deg;C" },
-          { k: "3D Shading Loss", v: "-" + (res.obsFrac * 100).toFixed(1) + "%" },
-          { k: "ESS Recovery", v: res.rawCurt < 1 ? "No Cap" : res.recPct.toFixed(1) + "%" }
-        ].map(i => `<div class="kpi"><div class="val">${i.v}</div><div class="lbl">${i.k}</div></div>`).join("");
+      if (STATE.useWebGL && threeApp) {
+        threeApp.updateThree(site, instant);
       } else {
-        const isBalcony = scaleCfg.id === "balcony";
+        renderIsoScene(site, instant);
+      }
+    }
+
+    function updateAll() {
+      const presetCfg = PRESETS[STATE.presetId];
+      const site = BENCHMARK.find(x => x.id === STATE.siteId) || BENCHMARK[0];
+      const res = computeScenario(site, presetCfg, STATE.mode, STATE.tilt, STATE.obsH, STATE.capPct, STATE.essKwh, STATE.kwp, STATE.az);
+
+      // Update labels
+      const kwpDisp = STATE.kwp >= 1000 ? `${(STATE.kwp / 1000).toFixed(1)} MWp` : `${STATE.kwp >= 100 ? Math.round(STATE.kwp).toLocaleString() : STATE.kwp.toFixed(1)} kWp`;
+      document.getElementById("badge-preset").textContent = kwpDisp;
+      document.getElementById("lbl-kwp").textContent = kwpDisp;
+      document.getElementById("lbl-hour").textContent = fmtHour(STATE.solarHour);
+      document.getElementById("lbl-month").textContent = `${MONTH_NAMES[STATE.month - 1]} (${MONTH_SEASONS[STATE.month - 1]})`;
+      document.getElementById("lbl-tilt").textContent = `${STATE.tilt} deg`;
+      document.getElementById("lbl-az").textContent = `${STATE.az} deg`;
+      document.getElementById("lbl-obs").textContent = `${STATE.obsH.toFixed(1)} m`;
+      document.getElementById("lbl-cap").textContent = `${STATE.capPct}%`;
+      document.getElementById("lbl-ess").textContent = `${Number.isInteger(STATE.essKwh) ? STATE.essKwh.toLocaleString() : STATE.essKwh.toFixed(1)} kWh`;
+      document.getElementById("lbl-thermal-delta").textContent = STATE.mode === "floating_pv"
+        ? `${site.dT.toFixed(2)} °C Cooling`
+        : (STATE.mode === "convective_land" ? "-0.40 °C Wind" : "Albedo 0.20");
+
+      document.querySelectorAll(".season-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.month) === STATE.month));
+
+      // Banner & KPIs
+      const banner = document.getElementById("scale-banner");
+      if (presetCfg.scaleGroup === "research") {
+        banner.className = "scale-banner";
+        banner.innerHTML = `<span><strong>${STATE.presetId === "alps" ? "Findeln 2m LiDAR Alpine Model" : (STATE.presetId === "fpv" ? "OpenFOAM 14 Floating-PV Thermal Comparison" : "Verified EU PVGIS v5.3 Baseline")}:</strong> ${site.name} (${site.db}), ${kwpDisp} DC, ${STATE.tilt}° tilt, ${STATE.az}° azimuth.</span><span>100% Local Browser · 0% Telemetry</span>`;
+        document.getElementById("kpis").innerHTML = [
+          { k: "Specific Yield", v: `${res.specYield.toFixed(1)} kWh/kWp`, c: "" },
+          { k: "P90 Exceedance", v: `${fmtEnergy(res.p90)}/yr`, c: "" },
+          { k: "Daytime Cell Temp", v: `${res.cellTemp.toFixed(1)} °C`, c: STATE.mode === "floating_pv" ? "cool" : "" },
+          { k: "3D Shading Loss", v: `-${(res.obsFrac * 100).toFixed(1)}%`, c: res.obsFrac > 0.02 ? "solar" : "" },
+          { k: "HiGHS ESS Recovery", v: res.rawCurt < res.curtEps ? "No Cap" : `${res.recPct.toFixed(1)}%`, c: "" }
+        ].map(i => `<div class="kpi"><div class="kpi-val ${i.c}">${i.v}</div><div class="kpi-lbl">${i.k}</div></div>`).join("");
+      } else {
+        const isBalcony = presetCfg.scaleGroup === "balcony";
         banner.className = "scale-banner citizen";
-        banner.innerHTML = `<span><strong>Deterministic Scaled Estimate (${scaleCfg.dcKwp} kWp):</strong> Anchored to verified EU PVGIS 100 kWp physics (${isBalcony ? "&euro;0.32/kWh offset, &euro;0/kWh export" : "&euro;0.32/kWh self-use + &euro;0.08/kWh export"}, 0.29 kg CO2/kWh).</span><span class="scale-pill">Zero Backend Calls &middot; Zero Telemetry</span>`;
-        const kpiCards = isBalcony ? [
-          { k: "Annual Yield (0.8 kWp)", v: Math.round(res.totalAc).toLocaleString() + " kWh/yr" },
-          { k: "Self-Use / Cap Recovery", v: Math.round(res.totalSelfUse).toLocaleString() + " kWh/yr" },
-          { k: "Est. Bill Savings", v: "&euro;" + Math.round(res.savingsEur).toLocaleString() + "/yr" },
-          { k: "CO2 Offset", v: Math.round(res.co2Kg).toLocaleString() + " kg/yr" },
-          { k: "Export-Cap Recovery", v: res.rawCurt < res.curtEps ? "No Cap" : Math.round(res.recovered).toLocaleString() + " kWh (" + res.recPct.toFixed(0) + "%)" },
-          { k: "Daytime Temp / Shade", v: res.cellTemp.toFixed(1) + " &deg;C / -" + (res.obsFrac * 100).toFixed(1) + "%" }
-        ] : [
-          { k: "Annual AC Yield (6 kWp)", v: Math.round(res.totalAc).toLocaleString() + " kWh/yr" },
-          { k: "Export-Cap Recovery", v: res.rawCurt < res.curtEps ? "No Cap" : Math.round(res.recovered).toLocaleString() + " kWh (" + res.recPct.toFixed(0) + "%)" },
-          { k: "Self-Consumption", v: Math.round(res.totalSelfUse).toLocaleString() + " kWh/yr (" + res.selfPct.toFixed(0) + "%)" },
-          { k: "Est. Bill Savings", v: "&euro;" + Math.round(res.savingsEur).toLocaleString() + "/yr" },
-          { k: "CO2 Offset", v: Math.round(res.co2Kg).toLocaleString() + " kg/yr" },
-          { k: "Daytime Temp / Shade", v: res.cellTemp.toFixed(1) + " &deg;C / -" + (res.obsFrac * 100).toFixed(1) + "%" }
-        ];
-        document.getElementById("kpis").innerHTML = kpiCards.map(i => `<div class="kpi"><div class="val">${i.v}</div><div class="lbl">${i.k}</div></div>`).join("");
+        banner.innerHTML = `<span><strong>Deterministic Scaled Estimate (${kwpDisp}):</strong> Anchored to verified EU PVGIS 100 kWp physics (${isBalcony ? "€0.32/kWh offset" : "€0.32/kWh offset + €0.08/kWh export"}, 0.29 kg CO2/kWh).</span><span>Zero Backend Calls</span>`;
+        document.getElementById("kpis").innerHTML = [
+          { k: `Annual AC Yield (${kwpDisp})`, v: `${Math.round(res.totalAc).toLocaleString()} kWh/yr`, c: "" },
+          { k: isBalcony ? "Self-Use & ESS Shift" : "Self-Consumption", v: `${Math.round(res.totalSelfUse).toLocaleString()} kWh (${res.selfPct.toFixed(0)}%)`, c: "" },
+          { k: "Est. Bill Savings", v: `€${Math.round(res.savingsEur).toLocaleString()}/yr`, c: "solar" },
+          { k: "CO2 Offset", v: `${Math.round(res.co2Kg).toLocaleString()} kg/yr`, c: "" },
+          { k: "Daytime Temp / Shade", v: `${res.cellTemp.toFixed(1)} °C / -${(res.obsFrac * 100).toFixed(1)}%`, c: STATE.mode === "floating_pv" ? "cool" : "" }
+        ].map(i => `<div class="kpi"><div class="kpi-val ${i.c}">${i.v}</div><div class="kpi-lbl">${i.k}</div></div>`).join("");
       }
 
-      // Draw 3D projection diagram
-      const tiltRad = tilt * Math.PI / 180;
-      const pLen = 58, px = pLen * Math.cos(tiltRad), pz = pLen * Math.sin(tiltRad);
-      const obsPxH = obsH * 5.2;
-      const shadowLen = Math.min(185, obsPxH * 1.45);
-      document.getElementById("svg-3d").innerHTML = `
-        <rect x="0" y="155" width="360" height="40" fill="${mode === 'floating_pv' ? '#dbeafe' : '#f1f5f9'}" />
-        <line x1="10" y1="155" x2="350" y2="155" stroke="#94a3b8" stroke-width="1.5" />
-        ${obsH > 0 ? `<polygon points="75,155 75,${155 - obsPxH} 105,${155 - obsPxH} 105,155" fill="#64748b" opacity="0.85" />
-          <polygon points="105,155 ${105 + shadowLen},155 105,${155 - obsPxH}" fill="#0f172a" opacity="0.14" />
-          <text x="90" y="${Math.max(16, 148 - obsPxH)}" font-size="10" text-anchor="middle" fill="#334155">Obstacle ${obsH.toFixed(1)}m</text>` : ''}
-        <line x1="210" y1="155" x2="210" y2="132" stroke="#475569" stroke-width="3" />
-        <line x1="${210 - px/2}" y1="${132 + pz/2}" x2="${210 + px/2}" y2="${132 - pz/2}" stroke="#0f766e" stroke-width="6" stroke-linecap="round" />
-        <circle cx="48" cy="36" r="14" fill="#f59e0b" opacity="0.9" />
-        <line x1="65" y1="44" x2="180" y2="112" stroke="#f59e0b" stroke-dasharray="4 3" />
-        <text x="348" y="20" font-size="10" font-weight="600" text-anchor="end" fill="#0f766e">${scaleCfg.svgBadge}</text>
-        <text x="180" y="180" font-size="11" text-anchor="middle" fill="#475569">${mode === 'floating_pv' ? 'Water Thermal Reservoir (8% albedo)' : scaleCfg.planeGroundLbl}</text>
-      `;
-
-      // Loss waterfall
+      // Waterfall
       const wfItems = [
-        { lbl: "Transposition", pct: ((site.poaHs / (site.id === 'seville' ? 1873 : site.id === 'busan' ? 1598 : site.id === 'munich' ? 1191 : 1054) - 1) * 100), gain: true },
+        { lbl: "Transposition", pct: ((site.poaHs / site.ghi - 1) * 100), gain: true },
         { lbl: "3D & Shed Shade", pct: -(res.obsFrac * 100 + 1.5), gain: false },
-        { lbl: "Bifacial Gain", pct: mode === "floating_pv" ? 0.9 : 2.1, gain: true },
-        { lbl: "Thermal Loss", pct: mode === "floating_pv" ? -Math.max(0.2, (res.cellTemp - 25) * 0.25) : -Math.max(0.4, (res.cellTemp - 25) * 0.30), gain: false },
+        { lbl: "Bifacial Gain", pct: STATE.mode === "floating_pv" ? 0.9 : 2.1, gain: true },
+        { lbl: "Thermal Loss", pct: STATE.mode === "floating_pv" ? -Math.max(0.2, (res.cellTemp - 25) * 0.25) : -Math.max(0.4, (res.cellTemp - 25) * 0.30), gain: false },
         { lbl: "DC + Inverter", pct: -5.4, gain: false }
       ];
       document.getElementById("waterfall").innerHTML = wfItems.map(it => {
-        const w = Math.min(100, Math.abs(it.pct) * 4.2);
-        return `<div class="wf-row"><span>${it.lbl}</span><div class="bar-track"><div class="bar-fill ${it.gain ? '' : 'loss'}" style="width:${w.toFixed(1)}%"></div></div><span>${it.pct >= 0 ? '+' : ''}${it.pct.toFixed(1)}%</span></div>`;
+        const w = Math.min(100, Math.abs(it.pct) * 4.0);
+        return `<div class="wf-row"><span>${it.lbl}</span><div class="bar-track"><div class="bar-fill ${it.gain ? "" : "loss"}" style="width:${w.toFixed(1)}%"></div></div><span>${it.pct >= 0 ? "+" : ""}${it.pct.toFixed(1)}%</span></div>`;
       }).join("");
+
+      // 24h Dispatch Chart
+      renderDispatchChart(site, presetCfg, res.effKwp);
 
       // Monthly SVG
       const scaleY = res.specYield / site.landBi;
-      const mNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      const maxM = scaleCfg.maxMonthlyKwh * (customKwp / scaleCfg.dcKwp);
-      const yTopLabel = maxM >= 10000 ? (maxM / 1000).toFixed(0) + " MWh" : maxM >= 1000 ? (maxM / 1000).toFixed(1) + " MWh" : Math.round(maxM) + " kWh";
-      const yMidLabel = maxM >= 2000 ? (maxM / 2000).toFixed(1) : Math.round(maxM / 2);
-      const bars = site.monthlyLand.map((v, i) => {
-        const yv = v * res.scaleFactor * scaleY;
-        const hBar = Math.min(140, (yv / maxM) * 140);
-        const x = 44 + i * 52;
+      const monthlyVals = site.monthlyLand.map(v => v * res.scaleFactor * scaleY);
+      const maxM = Math.max(10, Math.max(...monthlyVals) * 1.12);
+      const yTopLabel = fmtEnergy(maxM);
+      const yMidLabel = fmtEnergy(maxM * 0.5);
+      const bars = monthlyVals.map((yv, i) => {
+        const hBar = Math.min(134, (yv / maxM) * 134);
+        const x = 58 + i * 52;
         const cv = site.monthlyCurt65[i] * res.scaleFactor * res.capScale * (1 - res.obsFrac);
-        const rBar = Math.min(hBar, (cv * (res.recPct / 100) / maxM) * 140);
-        return `<rect x="${x}" y="${155 - hBar}" width="32" height="${hBar}" rx="3" fill="#0f766e" opacity="0.86" />` +
-               (rBar > 1 ? `<rect x="${x}" y="${155 - hBar}" width="32" height="${rBar}" rx="2" fill="#d97706" />` : '') +
-               `<text x="${x + 16}" y="172" font-size="10" text-anchor="middle" fill="#475569">${mNames[i]}</text>`;
+        const rBar = Math.min(hBar, (cv * (res.recPct / 100) / maxM) * 134);
+        const isCurMonth = i + 1 === STATE.month;
+        return `<rect x="${x}" y="${150 - hBar}" width="32" height="${hBar}" rx="3" fill="var(--accent)" opacity="${isCurMonth ? "1" : "0.78"}" />` +
+               (rBar > 1 ? `<rect x="${x}" y="${150 - hBar}" width="32" height="${rBar}" rx="2" fill="var(--solar)" />` : "") +
+               `<text x="${x + 16}" y="168" font-size="10" font-weight="${isCurMonth ? "700" : "500"}" text-anchor="middle" fill="${isCurMonth ? "var(--ink)" : "var(--muted)"}">${MONTH_NAMES[i]}</text>`;
       }).join("");
-      document.getElementById("svg-monthly").innerHTML = `<line x1="40" y1="155" x2="670" y2="155" stroke="#cbd5e1" /><text x="6" y="25" font-size="10" fill="#64748b">${yTopLabel}</text><text x="6" y="90" font-size="10" fill="#64748b">${yMidLabel}</text>${bars}`;
+      document.getElementById("svg-monthly").innerHTML = `
+        <line x1="52" y1="150" x2="684" y2="150" stroke="var(--border)" />
+        <line x1="52" y1="83" x2="684" y2="83" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.55" />
+        <text x="4" y="24" font-size="9.5" fill="var(--muted)">${yTopLabel}</text>
+        <text x="4" y="86" font-size="9.5" fill="var(--muted)">${yMidLabel}</text>
+        ${bars}
+      `;
 
-      renderBenchmarkTable(scaleCfg, site.id, mode, tilt, obsH, capPct, essKwh, customKwp, azDeg);
+      // Benchmark table & RO-Crate preview
+      renderBenchmarkTable(presetCfg, site.id, STATE.mode, STATE.tilt, STATE.obsH, STATE.capPct, STATE.essKwh, res.effKwp, STATE.az);
+      document.getElementById("audit-json-pre").textContent = JSON.stringify(buildAuditPayload(site, res), null, 2);
+
+      // 3D Viewport
+      refresh3DOnly();
     }
 
-    document.querySelectorAll(".preset-btn").forEach(btn =>
-      btn.addEventListener("click", () => setScaleMode(btn.dataset.scale))
-    );
-    ["sel-site","inp-kwp","sel-mode","rng-tilt","rng-az","rng-obs","rng-cap","rng-ess"].forEach(id =>
-      document.getElementById(id).addEventListener("input", update)
-    );
-    setScaleMode("research");
+    function applyPreset(presetId) {
+      const cfg = PRESETS[presetId];
+      if (!cfg) return;
+      STATE.presetId = presetId;
+      STATE.siteId = cfg.site;
+      STATE.mode = cfg.mode;
+      STATE.kwp = cfg.dcKwp;
+      STATE.tilt = cfg.tilt;
+      STATE.az = cfg.az;
+      STATE.obsH = cfg.obsH;
+      STATE.capPct = cfg.capDefault;
+      STATE.essKwh = cfg.essDefault;
 
-    (function renderPhase2() {
-      const zCop = [21.37,10.96,4.8,6.32,10.2,13.11,17.33,19.37,19.7,19.55,22.82,24.79,24.95,24.13,22.18,19.52,18.47,18.01,16.06,14.26,11.49,11.82,9.63,11.87,14.83,20.56,24.1,27.01,25.1,19.22,26.18,33.1,32.57,30.7,28.0,24.4];
-      const zPvg = [20.6,13.63,6.5,7.6,11.6,14.4,18.0,19.37,20.63,21.8,25.07,25.87,25.6,26.5,25.7,21.4,19.5,18.7,16.8,15.0,12.73,12.2,12.07,13.87,14.1,20.5,24.3,27.5,28.37,24.03,20.6,27.77,31.57,30.9,28.13,23.8];
-      const toPts = arr => arr.map((v, i) => `${(32 + i * 9.1).toFixed(1)},${(148 - (v / 36) * 124).toFixed(1)}`).join(" ");
+      document.querySelectorAll(".preset-tab").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.preset === presetId ? "true" : "false");
+      });
+      document.querySelectorAll(".seg-toggle button").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.mode === STATE.mode ? "true" : "false");
+      });
+
+      document.getElementById("sel-site").value = STATE.siteId;
+      document.getElementById("sel-mode").value = STATE.mode;
+      document.getElementById("inp-kwp").value = String(STATE.kwp);
+      document.getElementById("rng-tilt").value = String(STATE.tilt);
+      document.getElementById("rng-az").value = String(STATE.az);
+      document.getElementById("rng-obs").value = String(STATE.obsH);
+
+      const rngCap = document.getElementById("rng-cap");
+      rngCap.min = String(cfg.capMin); rngCap.max = String(cfg.capMax); rngCap.step = String(cfg.capStep); rngCap.value = String(cfg.capDefault);
+      const rngEss = document.getElementById("rng-ess");
+      rngEss.min = String(cfg.essMin); rngEss.max = String(cfg.essMax); rngEss.step = String(cfg.essStep); rngEss.value = String(cfg.essDefault);
+
+      document.getElementById("lbl-cap-text").textContent = cfg.capLabel;
+      document.getElementById("lbl-ess-text").textContent = cfg.essLabel;
+      document.getElementById("monthly-heading").textContent = cfg.monthlyHeading;
+      document.getElementById("ctrl-note").textContent = cfg.ctrlNote;
+
+      updateAll();
+    }
+
+    /* =========================================================================
+       5. STATIC VERIFIED BENCHMARK CHARTS (PHASE 2 & PHASE 3)
+       ========================================================================= */
+    function renderStaticBenchmarks() {
+      const toPts = arr => arr.map((v, i) => `${(36 + i * 9.5).toFixed(1)},${(150 - (v / 36) * 124).toFixed(1)}`).join(" ");
       document.getElementById("svg-horizon").innerHTML = `
-        <line x1="30" y1="148" x2="352" y2="148" stroke="#cbd5e1" />
-        <text x="6" y="151" font-size="9.5" fill="#64748b">0°</text>
-        <text x="6" y="28" font-size="9.5" fill="#64748b">36°</text>
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.2" points="${toPts(zCop)}" />
-        <polyline fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" points="${toPts(zPvg)}" />
-        <text x="32" y="165" font-size="9.5" fill="#475569">0° N</text>
-        <text x="191" y="165" font-size="9.5" text-anchor="middle" fill="#475569">180° S (MAE 1.57°)</text>
-        <text x="350" y="165" font-size="9.5" text-anchor="end" fill="#475569">350°</text>
+        <line x1="34" y1="150" x2="370" y2="150" stroke="var(--border)" />
+        <text x="6" y="153" font-size="9.5" fill="var(--muted)">0°</text>
+        <text x="6" y="30" font-size="9.5" fill="var(--muted)">36°</text>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.3" points="${toPts(ZERMATT_COP_HORIZON)}" />
+        <polyline fill="none" stroke="var(--solar)" stroke-width="1.8" stroke-dasharray="4 3" points="${toPts(ZERMATT_PVG_HORIZON)}" />
+        <text x="36" y="168" font-size="9.5" fill="var(--muted)">0° N</text>
+        <text x="202" y="168" font-size="9.5" text-anchor="middle" fill="var(--muted)">180° S (MAE 1.57°)</text>
+        <text x="368" y="168" font-size="9.5" text-anchor="end" fill="var(--muted)">350°</text>
       `;
 
       const lbl = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov*"];
       const meas = [55.79,79.84,116.61,138.48,164.09,148.62,149.44,134.63,123.05,108.45,2.32];
       const mod  = [62.22,80.42,113.26,135.69,160.02,152.41,153.74,148.81,140.80,118.21,2.23];
-      const bars = lbl.map((m, i) => {
-        const x = 32 + i * 29.5;
+      const pvBars = lbl.map((m, i) => {
+        const x = 36 + i * 30.8;
         const h1 = (meas[i] / 175) * 124;
         const h2 = (mod[i] / 175) * 124;
-        return `<rect x="${x}" y="${148 - h1}" width="11" height="${h1}" rx="2" fill="#0f766e" />` +
-               `<rect x="${x + 12}" y="${148 - h2}" width="11" height="${h2}" rx="2" fill="#d97706" opacity="0.85" />` +
-               `<text x="${x + 11.5}" y="165" font-size="9" text-anchor="middle" fill="#475569">${m}</text>`;
+        return `<rect x="${x}" y="${150 - h1}" width="11.5" height="${h1}" rx="2" fill="var(--accent)" />` +
+               `<rect x="${x + 12.5}" y="${150 - h2}" width="11.5" height="${h2}" rx="2" fill="var(--solar)" opacity="0.85" />` +
+               `<text x="${x + 12}" y="168" font-size="9" text-anchor="middle" fill="var(--muted)">${m}</text>`;
       }).join("");
-      document.getElementById("svg-pvdaq").innerHTML = `<line x1="28" y1="148" x2="355" y2="148" stroke="#cbd5e1" /><text x="3" y="28" font-size="9" fill="#64748b">175</text>${bars}`;
+      document.getElementById("svg-pvdaq").innerHTML = `<line x1="32" y1="150" x2="374" y2="150" stroke="var(--border)" /><text x="3" y="30" font-size="9" fill="var(--muted)">175</text>${pvBars}`;
 
       const p2Rows = [
         { s: "Amsterdam, NL", mc: "1113.3", hs: "1105.9", d: "-0.67%", perez: "+19.66%", iam: "-3.03%", th: "-0.45%", inv: "-1.66%", p90: "1043.5 kWh/kWp" },
@@ -750,48 +3109,238 @@
       ];
       document.getElementById("p2-body").innerHTML = p2Rows.map(r => `
         <tr>
-          <td><strong>${r.s}</strong></td>
-          <td>${r.mc} kWh/kWp</td>
-          <td>${r.hs} kWh/kWp</td>
-          <td><strong>${r.d}</strong></td>
-          <td>${r.perez}</td>
-          <td>${r.iam}</td>
-          <td>${r.th}</td>
-          <td>${r.inv}</td>
-          <td>${r.p90}</td>
+          <td><strong>${r.s}</strong></td><td>${r.mc} kWh/kWp</td><td>${r.hs} kWh/kWp</td><td><strong>${r.d}</strong></td>
+          <td>${r.perez}</td><td>${r.iam}</td><td>${r.th}</td><td>${r.inv}</td><td>${r.p90}</td>
         </tr>
       `).join("");
 
-      // Phase 3 SVGs: OpenFOAM 14 28-deg thermal sweep & EU Cyprus 12-month yield
       const winds = [1, 2, 4, 6];
       const landTot = [18.42, 23.12, 31.03, 38.06];
       const fpvTot  = [22.14, 26.63, 35.52, 42.67];
-      const xOf = w => 42 + ((w - 1) / 5) * 290;
-      const yOf = h => 148 - ((h - 15) / 30) * 120;
+      const xOf = w => 46 + ((w - 1) / 5) * 304;
+      const yOf = h => 150 - ((h - 15) / 30) * 120;
       const ofPts = arr => winds.map((w, i) => `${xOf(w).toFixed(1)},${yOf(arr[i]).toFixed(1)}`).join(" ");
       document.getElementById("svg-openfoam").innerHTML = `
-        <line x1="36" y1="148" x2="345" y2="148" stroke="#cbd5e1" />
-        <text x="6" y="151" font-size="9" fill="#64748b">15</text>
-        <text x="6" y="32" font-size="9" fill="#64748b">45 W/m2K</text>
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="${ofPts(fpvTot)}" />
-        <polyline fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" points="${ofPts(landTot)}" />
-        ${winds.map((w, i) => `<circle cx="${xOf(w)}" cy="${yOf(fpvTot[i])}" r="3.5" fill="#0f766e" /><circle cx="${xOf(w)}" cy="${yOf(landTot[i])}" r="3.5" fill="#d97706" /><text x="${xOf(w)}" y="165" font-size="9.5" text-anchor="middle" fill="#475569">${w} m/s</text>`).join("")}
+        <line x1="40" y1="150" x2="364" y2="150" stroke="var(--border)" />
+        <text x="6" y="153" font-size="9" fill="var(--muted)">15</text>
+        <text x="6" y="32" font-size="9" fill="var(--muted)">45 W/m²K</text>
+        <polyline fill="none" stroke="var(--water)" stroke-width="2.5" points="${ofPts(fpvTot)}" />
+        <polyline fill="none" stroke="var(--solar)" stroke-width="2" stroke-dasharray="4 3" points="${ofPts(landTot)}" />
+        ${winds.map((w, i) => `<circle cx="${xOf(w)}" cy="${yOf(fpvTot[i])}" r="4" fill="var(--water)" /><circle cx="${xOf(w)}" cy="${yOf(landTot[i])}" r="3.5" fill="var(--solar)" /><text x="${xOf(w)}" y="168" font-size="9.5" text-anchor="middle" fill="var(--muted)">${w} m/s</text>`).join("")}
       `;
 
       const cyMeas = [143.8,173.9,222.8,233.1,229.7,235.6,245.3,246.6,212.7,181.3,169.1,154.5];
       const cyMod  = [139.4,169.8,219.3,231.5,228.6,233.0,249.7,241.6,210.5,173.5,164.3,147.5];
-      const cyBars = lbl.map((m, i) => {
-        const x = 30 + i * 26.5;
-        const h1 = (cyMeas[i] / 260) * 120;
-        const h2 = (cyMod[i] / 260) * 120;
-        return `<rect x="${x}" y="${148 - h1}" width="10" height="${h1}" rx="1.5" fill="#0f766e" />` +
-               `<rect x="${x + 11}" y="${148 - h2}" width="10" height="${h2}" rx="1.5" fill="#d97706" opacity="0.85" />` +
-               `<text x="${x + 10.5}" y="165" font-size="8.5" text-anchor="middle" fill="#475569">${m === "Nov*" ? "Nov" : m}</text>`;
-      }).join("") + `<rect x="321.5" y="${148 - (154.5 / 260) * 120}" width="10" height="${(154.5 / 260) * 120}" rx="1.5" fill="#0f766e" />` +
-                     `<rect x="332.5" y="${148 - (147.5 / 260) * 120}" width="10" height="${(147.5 / 260) * 120}" rx="1.5" fill="#d97706" opacity="0.85" />` +
-                     `<text x="332" y="165" font-size="8.5" text-anchor="middle" fill="#475569">Dec</text>`;
-      document.getElementById("svg-cyprus").innerHTML = `<line x1="26" y1="148" x2="355" y2="148" stroke="#cbd5e1" /><text x="2" y="30" font-size="9" fill="#64748b">260</text>${cyBars}`;
-    })();
+      const cyBars = MONTH_NAMES.map((m, i) => {
+        const x = 34 + i * 28.2;
+        const h1 = (cyMeas[i] / 260) * 122;
+        const h2 = (cyMod[i] / 260) * 122;
+        return `<rect x="${x}" y="${150 - h1}" width="10.5" height="${h1}" rx="1.5" fill="var(--accent)" />` +
+               `<rect x="${x + 11.5}" y="${150 - h2}" width="10.5" height="${h2}" rx="1.5" fill="var(--solar)" opacity="0.85" />` +
+               `<text x="${x + 11}" y="168" font-size="8.5" text-anchor="middle" fill="var(--muted)">${m}</text>`;
+      }).join("");
+      document.getElementById("svg-cyprus").innerHTML = `<line x1="30" y1="150" x2="374" y2="150" stroke="var(--border)" /><text x="4" y="30" font-size="9" fill="var(--muted)">260</text>${cyBars}`;
+    }
+
+    /* =========================================================================
+       6. EVENT LISTENERS, TIMELAPSE, THEME TOGGLE & INITIALIZATION
+       ========================================================================= */
+    // Sticky header border on scroll
+    const topbar = document.getElementById("topbar");
+    window.addEventListener("scroll", () => {
+      topbar.classList.toggle("scrolled", window.scrollY > 12);
+    }, { passive: true });
+
+    // Modern Web Guidance 2-state opposite-of-current color-scheme toggle
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const btnTheme = document.getElementById("btn-theme");
+    function getResolvedScheme() {
+      const c = metaScheme.content;
+      if (c === "light" || c === "dark") return c;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function syncThemeButton() {
+      const resolved = getResolvedScheme();
+      document.getElementById("theme-icon").innerHTML = resolved === "dark" ? "&#9728;" : "&#9790;";
+      document.getElementById("theme-lbl").textContent = resolved === "dark" ? "Light" : "Dark";
+    }
+    btnTheme.addEventListener("click", () => {
+      const sys = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      const target = getResolvedScheme() === "dark" ? "light" : "dark";
+      try {
+        if (target === sys) {
+          localStorage.removeItem("heliostack-color-scheme");
+          metaScheme.content = "light dark";
+        } else {
+          localStorage.setItem("heliostack-color-scheme", target);
+          metaScheme.content = target;
+        }
+      } catch (_) {
+        metaScheme.content = target;
+      }
+      syncThemeButton();
+    });
+    window.addEventListener("storage", e => {
+      if (e.key === "heliostack-color-scheme") {
+        metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        syncThemeButton();
+      }
+    });
+    syncThemeButton();
+
+    // Respect prefers-reduced-motion on hero video
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const hv = document.getElementById("hero-video");
+      if (hv) { hv.removeAttribute("autoplay"); hv.pause(); }
+    }
+
+    // Copy pip command
+    document.getElementById("btn-copy-pip").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText("pip install heliostack"); } catch (_) {}
+      const el = document.getElementById("pip-state");
+      el.textContent = "Copied";
+      setTimeout(() => { el.textContent = "Copy"; }, 1600);
+    });
+
+    // Hero "Load Findeln 5 MWp" button
+    document.getElementById("btn-load-alps").addEventListener("click", () => {
+      applyPreset("alps");
+      document.getElementById("workbench").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Presets
+    document.querySelectorAll(".preset-tab").forEach(btn => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+
+    // Mounting mode segmented buttons
+    document.querySelectorAll(".seg-toggle button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        STATE.mode = btn.dataset.mode;
+        document.getElementById("sel-mode").value = STATE.mode;
+        document.querySelectorAll(".seg-toggle button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === STATE.mode ? "true" : "false"));
+        updateAll();
+      });
+    });
+
+    // Quick season buttons
+    document.querySelectorAll(".season-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        STATE.month = Number(btn.dataset.month);
+        document.getElementById("rng-month").value = String(STATE.month);
+        updateAll();
+      });
+    });
+
+    // Inputs
+    document.getElementById("sel-site").addEventListener("input", e => { STATE.siteId = e.target.value; updateAll(); });
+    document.getElementById("rng-hour").addEventListener("input", e => { STATE.solarHour = Number(e.target.value); updateAll(); });
+    document.getElementById("rng-month").addEventListener("input", e => { STATE.month = Number(e.target.value); updateAll(); });
+    document.getElementById("rng-tilt").addEventListener("input", e => { STATE.tilt = Number(e.target.value); updateAll(); });
+    document.getElementById("rng-az").addEventListener("input", e => { STATE.az = Number(e.target.value); updateAll(); });
+    document.getElementById("inp-kwp").addEventListener("input", e => { STATE.kwp = Math.max(0.5, Number(e.target.value) || 0.5); updateAll(); });
+    document.getElementById("rng-obs").addEventListener("input", e => { STATE.obsH = Number(e.target.value); updateAll(); });
+    document.getElementById("rng-cap").addEventListener("input", e => { STATE.capPct = Number(e.target.value); updateAll(); });
+    document.getElementById("rng-ess").addEventListener("input", e => { STATE.essKwh = Number(e.target.value); updateAll(); });
+
+    // Solar Hour Timelapse Play/Pause
+    let sunTimer = null;
+    const btnPlaySun = document.getElementById("btn-play-sun");
+    btnPlaySun.addEventListener("click", () => {
+      STATE.playingSun = !STATE.playingSun;
+      btnPlaySun.classList.toggle("playing", STATE.playingSun);
+      btnPlaySun.setAttribute("aria-pressed", STATE.playingSun ? "true" : "false");
+      btnPlaySun.textContent = STATE.playingSun ? "Pause" : "Play";
+      if (STATE.playingSun) {
+        sunTimer = setInterval(() => {
+          STATE.solarHour = STATE.solarHour >= 20.25 ? 5.5 : Number((STATE.solarHour + 0.25).toFixed(2));
+          document.getElementById("rng-hour").value = String(STATE.solarHour);
+          document.getElementById("lbl-hour").textContent = fmtHour(STATE.solarHour);
+          const site = BENCHMARK.find(x => x.id === STATE.siteId) || BENCHMARK[0];
+          renderDispatchChart(site, PRESETS[STATE.presetId], STATE.kwp);
+          refresh3DOnly();
+        }, 120);
+      } else if (sunTimer) {
+        clearInterval(sunTimer);
+        sunTimer = null;
+      }
+    });
+
+    // Viewport Engine Toggle & Camera Reset
+    document.getElementById("btn-engine-toggle").addEventListener("click", () => {
+      if (!STATE.webglReady) return;
+      STATE.useWebGL = !STATE.useWebGL;
+      const stage = document.getElementById("viewport-stage");
+      stage.classList.toggle("webgl-active", STATE.useWebGL);
+      document.getElementById("btn-engine-toggle").textContent = STATE.useWebGL ? "WebGL 3D" : "2.5D Iso";
+      document.getElementById("hud-engine-status").textContent = STATE.useWebGL
+        ? "Three.js WebGL 3D · Drag to orbit · Scroll to zoom"
+        : "Canvas 2.5D Engine · Drag to rotate";
+      refresh3DOnly();
+    });
+    document.getElementById("btn-cam-reset").addEventListener("click", () => {
+      STATE.camYaw = -0.62; STATE.camPitch = 0.42; STATE.camZoom = 1.0;
+      if (threeApp) threeApp.resetCamera();
+      refresh3DOnly();
+    });
+
+    // Benchmark Tabs (with keyboard arrow navigation)
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => {
+          const sel = b === btn;
+          b.setAttribute("aria-selected", sel ? "true" : "false");
+          document.getElementById(b.getAttribute("aria-controls")).hidden = !sel;
+        });
+      });
+      btn.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          const next = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabBtns.length) % tabBtns.length;
+          tabBtns[next].focus();
+          tabBtns[next].click();
+        }
+      });
+    });
+
+    // RO-Crate Tabs & Actions
+    document.getElementById("ctab-rocrate").addEventListener("click", () => {
+      STATE.auditTab = "rocrate";
+      document.getElementById("ctab-rocrate").setAttribute("aria-selected", "true");
+      document.getElementById("ctab-manifest").setAttribute("aria-selected", "false");
+      updateAll();
+    });
+    document.getElementById("ctab-manifest").addEventListener("click", () => {
+      STATE.auditTab = "manifest";
+      document.getElementById("ctab-rocrate").setAttribute("aria-selected", "false");
+      document.getElementById("ctab-manifest").setAttribute("aria-selected", "true");
+      updateAll();
+    });
+    document.getElementById("btn-copy-json").addEventListener("click", async () => {
+      const txt = document.getElementById("audit-json-pre").textContent;
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      const btn = document.getElementById("btn-copy-json");
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = "Copy JSON"; }, 1400);
+    });
+    document.getElementById("btn-dl-json").addEventListener("click", () => {
+      const txt = document.getElementById("audit-json-pre").textContent;
+      const fname = STATE.auditTab === "rocrate" ? "ro-crate-metadata.json" : "repro-manifest.json";
+      const blob = new Blob([txt], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fname; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    window.addEventListener("resize", () => {
+      if (!STATE.useWebGL) refresh3DOnly();
+    });
+
+    // Boot
+    renderStaticBenchmarks();
+    applyPreset("research");
+    initThreeProgressive();
   </script>
 </body>
 </html>
