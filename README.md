@@ -86,7 +86,7 @@ Today, that capability is gated behind Windows-only proprietary binaries (`PVsys
 
 ---
 
-## Optional Research Extension (`v0.3.1`): OpenFOAM 14 Thermal Surrogate & EU Cyprus Field Testbed
+## Optional Research Extension: OpenFOAM 14 Thermal Surrogate & EU Cyprus Field Testbed
 
 ### 1. Reproducible OpenFOAM 14 `28°`-Tilted PV Thermal Sweep (`foamRun -solver fluid`, 5,910 cells)
 | Mounting Surface | Clearance / Soil or Water Boundary | Wind Convective Fit (`h_conv(v)`) | Longwave `h_rad` | OpenFOAM Faiman Eq. (`u0`, `u1`) |
