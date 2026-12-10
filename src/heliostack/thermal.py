@@ -103,10 +103,8 @@ def compute_cell_temperature(
     if mode == "cfd_floating_pv":
         surrogate = load_openfoam_surrogate()
         eq = surrogate["surfaces"]["floating_pv"]["faiman_equivalent"]
-        t_water = estimate_water_surface_temp(temp_air, wind_speed).to_numpy(dtype=float)
-        t_sink = 0.60 * ta + 0.40 * t_water
         u_cfd = float(eq["u0"]) + float(eq["u1"]) * ws
-        t_cell_arr = t_sink + poa / u_cfd
+        t_cell_arr = ta + poa / u_cfd
         return pd.Series(t_cell_arr, index=temp_air.index, name="temp_cell_c")
 
     raise ValueError(f"Unsupported mounting_mode: {site.mounting_mode!r}")

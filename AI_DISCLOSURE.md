@@ -1,14 +1,15 @@
-# AI Usage & Transparency Disclosure (`HelioStack` v0.3.2)
+# AI Usage & Transparency Disclosure (`HelioStack` v0.3.3)
 
-This disclosure documents AI-assisted software engineering practices transparently following open-science provenance standards.
+This disclosure documents software engineering and runtime provenance practices transparently following open-science reproducibility standards.
 
 ## 1. Runtime Guarantee (0% Generative AI)
 - `heliostack` (`src/heliostack/` and `docs/index.html`) executes **100% deterministically on CPU** using analytical photovoltaic physics (`pvlib`), vectorized 3D ray-box geometry (`numpy`), Copernicus DEM terrain horizon ray-casting, OpenFOAM 14 CFD-calibrated thermal balances, sparse linear programming (`scipy.optimize.linprog` via HiGHS), and cryptographic checksums (`RO-Crate 1.1` + `SHA-256`).
 - Zero generative AI, LLMs, closed neural inference endpoints, or external paid APIs are called during validation, simulation, optimization, or audit generation.
 
-## 2. Software Engineering Disclosure
-- During scaffolding and verification sprints (v0.1.0 to v0.3.2), AI coding assistance was used under human architecture design, physical model formulation, and code audit. All current and future releases remain pure AGPL-3.0-or-later open source.
-- Every physical equation, equipment parser guard, LP conservation constraint, OpenFOAM 14 `foamRun` CFD case (`checkMesh` clean, `5,910` cells), `pvlib ModelChain` parity check, US DOE / NREL PVDAQ #2107 check, and European Cyprus PHAETHON testbed check was executed and verified deterministically via `ruff`, `pytest --cov`, and SHA-256 manifests.
+## 2. Software Engineering Disclosure & `v0.4+` Zero-GenAI Commitment
+- **Historical Early Baseline (`v0.1.0` to `v0.3.x`):** During initial scaffolding, physics regression verification, and QA sprints, AI coding assistance was used under human architecture design, physical model formulation, and line-by-line deterministic audit. Every physical equation, equipment parser guard, LP conservation constraint, OpenFOAM 14 `foamRun` CFD case (`checkMesh` clean, `5,910` cells), `pvlib ModelChain` parity check, US DOE / NREL PVDAQ #2107 check, and European Cyprus PHAETHON testbed check was executed and verified deterministically via `ruff`, `pytest --cov`, and `SHA-256` manifests.
+- **Binding `v0.4+` Zero-GenAI Artifact Policy:** Effective from `v0.4.0` onward across all future roadmap milestones (`M1–M5`), `HelioStack` enforces **0% generative AI artifact generation** (zero LLM-generated code, tests, OpenFOAM cases, or documentation). Any AI tool use is strictly limited to **read-only review** (such as auditing diffs or checking edge cases without generating committed artifacts).
+- **Commit-Log & Licensing Permanence:** All `v0.4+` commits and pull requests are authored directly by human maintainers/contributors with transparent commit histories, deterministic offline CI verification, and pure inbound=outbound `AGPL-3.0-or-later` licensing (no CLA, no proprietary dual-licensing).
 
 ## 3. Open Data Provenance & Attribution
 - **Solar & Horizon Weather:** European Commission **PVGIS v5.3** (`SARAH3`, `ERA5`, `printhorizon`, `PVcalc`) and **Copernicus GLO-30 DEM** via Open-Meteo Elevation API.

@@ -104,6 +104,14 @@ def compute_interrow_shed_shading(
     return shaded
 
 
+def compute_rear_ground_view_factor(surface_tilt_deg: float, gcr: float) -> float:
+    """Rear-side ground view factor 0.5 * (1 + cos(beta)) attenuated by inter-row GCR obstruction."""
+    tilt_rad = math.radians(max(0.0, min(90.0, surface_tilt_deg)))
+    rear_ground_base = 0.5 * (1.0 + math.cos(tilt_rad))
+    row_ground_factor = float(np.clip(1.0 - max(0.0, gcr), 0.15, 1.0))
+    return float(np.clip(rear_ground_base * row_ground_factor, 0.05, 1.0))
+
+
 def compute_near_shading(
     solar_elevation_deg: np.ndarray,
     solar_azimuth_deg: np.ndarray,
@@ -195,7 +203,7 @@ def compute_near_shading(
         obstacle_sky_pass = 1.0
 
     diffuse_svf = float(np.clip(svf_base * obstacle_sky_pass, 0.1, 1.0))
-    rear_vf = float(np.clip(0.5 * (1.0 - math.cos(tilt_rad)) + 0.18 * (1.0 - gcr), 0.05, 0.45))
+    rear_vf = compute_rear_ground_view_factor(surface_tilt_deg, gcr)
 
     w = beam_irradiance_weight if beam_irradiance_weight is not None else np.maximum(0.0, np.sin(np.radians(np.maximum(0.0, solar_elevation_deg))))
     w_sum = max(1e-9, float(np.sum(w)))

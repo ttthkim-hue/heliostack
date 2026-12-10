@@ -1,9 +1,9 @@
-# HelioStack `v0.3.2`
+# HelioStack `v0.3.3`
 
 [![CI](https://github.com/ttthkim-hue/heliostack/actions/workflows/ci.yml/badge.svg)](https://github.com/ttthkim-hue/heliostack/actions/workflows/ci.yml)
 [![OpenFOAM 14 Smoke CI](https://github.com/ttthkim-hue/heliostack/actions/workflows/openfoam-ci.yml/badge.svg)](https://github.com/ttthkim-hue/heliostack/actions/workflows/openfoam-ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/heliostack.svg)](https://pypi.org/project/heliostack/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24491741.svg)](https://doi.org/10.5281/zenodo.24491741)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24491739.svg)](https://doi.org/10.5281/zenodo.24491739)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-0f766e.svg)](./LICENSE)
 [![Live Browser Demo](https://img.shields.io/badge/Demo-Interactive_Workbench-0f766e)](https://ttthkim-hue.github.io/heliostack/)
 [![Zero Runtime AI](https://img.shields.io/badge/Runtime_GenAI-0%25_Deterministic_CPU-d97706)](./AI_DISCLOSURE.md)
@@ -12,13 +12,15 @@
 **Freeing solar PV + battery storage engineering from closed commercial silos (`PVsyst`, `PV*SOL`, `HOMER Pro`, `HelioScope`) with an `AGPL-3.0-or-later` Python, OpenFOAM & open-standards workbench—built to empower individuals, citizen energy communities, small installers, graduate researchers, and open energy labs.**  
 Clean-room `.PAN`/`.OND` checks · Copernicus DEM alpine horizon · OpenFOAM 14 CFD cooling · Dual-continent field telemetry · 8,760-hr HiGHS `LiFePO4` dispatch · `RO-Crate 1.1` provenance · Zero-install browser execution.
 
+Built as public digital infrastructure for the Open Internet Stack, `HelioStack` runs strictly local-first on standard CPUs or client-side in the browser with zero backend telemetry, vendor lock-in, or runtime generative AI. Every simulation emits a byte-deterministic `RO-Crate 1.1` + `SHA-256` provenance bundle under pure `AGPL-3.0-or-later` commons licensing so citizens, researchers, and peer reviewers can independently archive and verify results offline (Concept DOI [`10.5281/zenodo.24491739`](https://doi.org/10.5281/zenodo.24491739); `v0.3.2` archival snapshot [`10.5281/zenodo.24491741`](https://doi.org/10.5281/zenodo.24491741)).
+
 ```bash
 pip install heliostack
 ```
 
 > **Try Live Offline Simulator in Browser:** https://ttthkim-hue.github.io/heliostack/
 
-![HelioStack v0.3.2 Verified Benchmarks — Copernicus Alps, EU Cyprus, US DOE PVDAQ #2107 & OpenFOAM 14](./docs/assets/heliostack_hero_validation.svg)
+![HelioStack v0.3.3 Verified Benchmarks — Copernicus Alps, EU Cyprus, US DOE PVDAQ #2107 & OpenFOAM 14](./docs/assets/heliostack_hero_validation.svg)
 
 > **Key Counter-Intuitive Physics Finding (Verified Open):** Pontoon Floating PV drops daytime cell temperatures by `-3.59 °C` to `-5.77 °C` (`+14–20%` total heat rejection in OpenFOAM 14 `28°` CFD), **yet** dark water albedo (`0.08` vs land `0.20`) reduces rear-side bifacial gain—delivering net annual yield gains in hot climates (**Seville `+0.38%`**) while flipping slightly negative in cooler Northern Europe (**Amsterdam `-0.68%`**).
 
@@ -29,7 +31,7 @@ pip install heliostack
   4. **European Union 1-Year Outdoor Testbed** (**University of Cyprus PHAETHON CoE**, `8,784` full hours, `CC-BY-4.0`): `Tmod RMSE 2.18 °C` (`open_rack R² 0.9705`) / `4.19 °C` (`OpenFOAM 14 R² 0.8906`), full-year DC `R² 0.9887`
   5. **Real 892.8 kWp US Utility Telemetry** (**US DOE / NREL PVDAQ #2107**, 2024 `3,255` daylight operating hours, `R² = 0.9101`, `MBE = +3.81%`, `nRMSE = 6.79%`)
   6. **Canonical `pvlib ModelChain` parity** (`-0.67%` Amsterdam, `+0.31%` Seville) + 12-step PVsyst-style loss tree
-- **AI Transparency:** [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) | **v1.0 Engineering Roadmap:** [`docs/ROADMAP.md`](./docs/ROADMAP.md)
+- **AI Transparency:** [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) | **v1.0 Engineering Roadmap:** [`docs/ROADMAP.md`](./docs/ROADMAP.md) | **Governance & Security:** [`GOVERNANCE.md`](./GOVERNANCE.md) · [`SECURITY.md`](./SECURITY.md)
 
 ---
 
@@ -42,7 +44,7 @@ Today, that capability is gated behind Windows-only proprietary binaries (`PVsys
 `HelioStack` brings **Open Internet Stack** principles—open protocols, local data sovereignty, zero-install web accessibility, and anti-enclosure licensing—to distributed solar engineering:
 
 1. **Democratizing Bankable Simulation Beyond Large Enterprises:** Citizens, community microgrids, and small installers get the same `.PAN`/`.OND` invariant checks, Copernicus DEM mountain-horizon shading, thermal physics, and sparse 8,760-hour `LiFePO4` dispatch LP used by large engineering firms—free of per-seat licenses or proprietary cloud lock-in.
-2. **Local Data Sovereignty & Zero-Install Browser Path:** `HelioStack` runs **100% deterministically on CPU** (`0%` generative AI at runtime). Its [offline interactive browser workbench](https://ttthkim-hue.github.io/heliostack/) already executes client-side with zero backend telemetry, and the `v1.0` roadmap expands this into a full client-side **WebAssembly / WebGL** CAD & household/community sizing tool.
+2. **Local Data Sovereignty & Zero-Install Browser Path:** `HelioStack` runs **100% deterministically on CPU** (`0%` generative AI at runtime). Its [offline interactive browser workbench](https://ttthkim-hue.github.io/heliostack/) executes client-side with zero external font CDNs or backend telemetry, and the `v1.0` roadmap expands offline `RO-Crate 1.1` auditing, open packaging, and accessibility.
 3. **Clean-Room Equipment Validation (`.PAN` / `.OND` / JSON):** Enforces physical single-diode & MPPT window invariants (`Vmp < Voc`, `Imp < Isc`, finite metrics, inverter efficiency bounds) over open schemas.
 4. **Vectorized 3D Ray-Box, Copernicus DEM & Diffuse SVF:** Evaluates 3D obstacle shading, Copernicus 30m satellite & ASCII ESRI `.asc` DEM 36-azimuth mountain horizon blocking, inter-row shed geometry, and cosine-weighted hemispherical sky-view factors.
 5. **Thermal Physics Beyond Single U-Values:** Compares open-rack Faiman baselines against wind-angle convective alleys and lagged water-coupled Floating-PV cooling (`-3.59 °C` to `-5.77 °C` daytime cooling), calibrated via reproducible OpenFOAM 14 runs.
@@ -108,7 +110,7 @@ Today, that capability is gated behind Windows-only proprietary binaries (`PVsys
 | Existing Open Tool | Primary Focus | What Remains Unsolved End-to-End |
 | :--- | :--- | :--- |
 | **`pvlib-python`** (used inside HelioStack) | Low-level solar position, transposition & single-diode math | Unified `.PAN`/`.OND` validation + 3D shading + Copernicus horizon + CFD thermal + HiGHS ESS + `RO-Crate 1.1` audit |
-| **`NREL / SAM`** | Desktop GUI simulator for US policies & buildings | Lightweight Python/CLI microservice, browser WASM/WebGL path, Copernicus EU horizon, OpenFOAM FPV cooling, cryptographic bundles |
+| **`NREL / SAM`** | Desktop GUI simulator for US policies & buildings | Lightweight Python/CLI microservice, local-first offline web path, Copernicus EU horizon, OpenFOAM FPV cooling, cryptographic bundles |
 | **`open-pv / simshady`** | Browser JavaScript 3D shadow casting | Bankable 8,760-hr energy loss tree, single-diode electrical yield & ESS optimization |
 | **`PyPSA` / `oemof`** | Macro grid / national transmission LP optimization | Site-level PVsyst-grade `.PAN`/`.OND` single-diode modeling, 3D/DEM shade & micro-thermal physics |
 | **`Bifacial_Radiance`** | Radiance backward ray-tracing optics | Fast CPU engineering workbench integrating thermal CFD, ESS curtailment LP & `RO-Crate 1.1` provenance |
@@ -120,7 +122,7 @@ Today, that capability is gated behind Windows-only proprietary binaries (`PVsys
 ```bash
 # Option A: Install from PyPI (recommended) or directly from GitHub tag
 pip install heliostack
-pip install "git+https://github.com/ttthkim-hue/heliostack.git@v0.3.2"
+pip install "git+https://github.com/ttthkim-hue/heliostack.git@v0.3.3"
 
 # Option B: Editable developer install
 git clone https://github.com/ttthkim-hue/heliostack.git
@@ -150,14 +152,14 @@ heliostack serve --dir docs --port 8780
 
 Every commit is verified through deterministic, offline-capable automated quality gates with zero runtime generative AI or external API dependencies:
 
-- **Unit, Coverage & Lint CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)):** Runs `ruff check` and the full `pytest --cov=heliostack` suite across Python `3.11` and `3.12` (enforcing `>=85%` branch coverage) strictly against versioned local fixtures.
-- **Deterministic Acceptance Benchmarks ([`tests/test_acceptance_benchmarks.py`](./tests/test_acceptance_benchmarks.py)):** Verifies physical invariants (finite energy waterfall, shading and bifacial monotonicity, floating-PV cooling vs. albedo trade-off, `P99 < P90 < P75 < P50` exceedance ordering, and HiGHS ESS hourly conservation `< 10^-6 kW` with round-trip loss bounds), published benchmark tolerance bounds and fixture `SHA-256` integrity (EU PVGIS v5.3, Copernicus DEM alpine horizons, `pvlib ModelChain` parity, US DOE / NREL PVDAQ #2107, EU Cyprus PHAETHON CoE, and the OpenFOAM 14 thermal surrogate), plus byte-identical `RO-Crate 1.1` + `SHA-256` bundle generation with network requests explicitly blocked.
+- **Unit, Coverage & Lint CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)):** Runs `ruff check` and the full `pytest --cov=heliostack` suite across Python `3.10`, `3.11`, and `3.12` (enforcing `>=85%` branch coverage) strictly against versioned local fixtures.
+- **Deterministic Acceptance & Physics Regression Benchmarks ([`tests/test_acceptance_benchmarks.py`](./tests/test_acceptance_benchmarks.py) & [`tests/test_physics_regressions_p1_p2_p4_t1.py`](./tests/test_physics_regressions_p1_p2_p4_t1.py)):** Verifies physical invariants (wide-bandgap single-diode saturation current stability, finite energy waterfall, shading and bifacial monotonicity, floating-PV cooling vs. albedo trade-off, `P99 < P90 < P75 < P50` exceedance ordering, and HiGHS ESS hourly conservation `< 10^-6 kW` with round-trip loss bounds), published benchmark tolerance bounds and fixture `SHA-256` integrity (EU PVGIS v5.3, Copernicus DEM alpine horizons, `pvlib ModelChain` parity, US DOE / NREL PVDAQ #2107, EU Cyprus PHAETHON CoE, and the OpenFOAM 14 thermal surrogate), plus byte-identical `RO-Crate 1.1` + `SHA-256` bundle generation with network requests explicitly blocked.
 - **OpenFOAM 14 Containerized Smoke CI ([`.github/workflows/openfoam-ci.yml`](./.github/workflows/openfoam-ci.yml) & [`openfoam/Dockerfile`](./openfoam/Dockerfile)):** Checks the reproducible `ubuntu:24.04` OpenFOAM 14 container definition, runs `openfoam/run_openfoam_pv_sweep.py --native --smoke`, and validates clean mesh checks (`6,044` smoke cells), finite positive convective heat transfer (`h_conv_total_w_m2k > 0`), and immutable cached surrogate outputs.
 
 ```bash
 ruff check .
 pytest -q
-pytest tests/test_acceptance_benchmarks.py -v
+pytest tests/test_acceptance_benchmarks.py tests/test_physics_regressions_p1_p2_p4_t1.py -v
 ```
 
 ---
@@ -183,4 +185,4 @@ pytest tests/test_acceptance_benchmarks.py -v
 `HelioStack` is 100% open source under the **GNU Affero General Public License v3.0 or later ([`LICENSE`](./LICENSE))**:
 - **Permanent Free Use for Citizens, Graduate Students, Researchers & Open Energy Communities:** Run simulations, couple OpenFOAM CFD cases, audit `.PAN`/`.OND` inputs, and host open community/academic web tools freely with full source inspection and reproducibility.
 - **Anti-Enclosure Guarantee:** Hosted SaaS or commercial forks exposing modified solvers over a network must contribute their modifications back under `AGPL-3.0-or-later`, preventing closed proprietary enclosure of public energy engineering infrastructure.
-- **Optional Commercial Dual-Licensing:** Proprietary commercial integrators seeking closed-source embedding without AGPL-3.0 reciprocity may contact the copyright holder separately for commercial dual-licensing or custom enterprise engineering agreements.
+- **Pure Commons Licensing (No CLA, No Proprietary Dual-Licensing):** `HelioStack` is permanently and exclusively licensed under `AGPL-3.0-or-later` on an inbound=outbound basis. No Contributor License Agreement (CLA) is required, and no proprietary or closed-source dual-licensing exception is offered.

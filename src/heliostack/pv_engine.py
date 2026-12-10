@@ -14,7 +14,7 @@ from heliostack.models import (
     PVModuleSpec,
     SiteConfig,
 )
-from heliostack.shading import compute_near_shading
+from heliostack.shading import compute_near_shading, compute_rear_ground_view_factor
 from heliostack.thermal import compute_cell_temperature
 
 _KB_EV = 8.617333262e-5  # eV / K
@@ -27,7 +27,8 @@ def derive_pvsyst_single_diode_params(module: PVModuleSpec) -> tuple[float, floa
     n_ns_vth = module.gamma_ref * module.cells_in_series * v_th
     i_l_ref = module.i_sc_a * (1.0 + module.r_s_ohm / max(1e-6, module.r_sh_ref_ohm))
     exp_voc = math.exp(min(80.0, module.v_oc_v / max(1e-6, n_ns_vth)))
-    i_o_ref = max(1e-14, (i_l_ref - module.v_oc_v / max(1e-6, module.r_sh_ref_ohm)) / max(1.0, exp_voc - 1.0))
+    i_oc_net = max(1e-12, i_l_ref - module.v_oc_v / max(1e-6, module.r_sh_ref_ohm))
+    i_o_ref = max(1e-35, i_oc_net / max(1.0, exp_voc - 1.0))
     return float(i_l_ref), float(i_o_ref)
 
 
@@ -49,12 +50,23 @@ def _solve_single_diode_pmp(
     i_o_ref: float,
 ) -> float | np.ndarray:
     """Evaluate single-diode maximum power P_mp (W per module) via pvlib PVsyst model."""
+    gamma_floor = min(0.5, max(0.1, float(module.gamma_ref)))
+    if isinstance(temp_cell, np.ndarray) or isinstance(effective_irradiance, np.ndarray):
+        t_arr = np.asarray(temp_cell, dtype=float)
+        gamma_eff: float | np.ndarray = np.maximum(
+            gamma_floor, module.gamma_ref + module.mu_gamma * (t_arr - 25.0)
+        )
+    else:
+        gamma_eff = max(
+            gamma_floor,
+            float(module.gamma_ref) + float(module.mu_gamma) * (float(temp_cell) - 25.0),
+        )
     il, io, rs, rsh, nns = pvlib.pvsystem.calcparams_pvsyst(
         effective_irradiance=effective_irradiance,
         temp_cell=temp_cell,
         alpha_sc=module.alpha_sc_a_per_c,
-        gamma_ref=module.gamma_ref,
-        mu_gamma=module.mu_gamma,
+        gamma_ref=gamma_eff,
+        mu_gamma=0.0,
         I_L_ref=i_l_ref,
         I_o_ref=i_o_ref,
         R_sh_ref=module.r_sh_ref_ohm,
@@ -66,8 +78,10 @@ def _solve_single_diode_pmp(
     )
     sd = pvlib.pvsystem.singlediode(il, io, rs, rsh, nns)
     if isinstance(effective_irradiance, np.ndarray):
-        return np.maximum(0.0, np.asarray(sd["p_mp"], dtype=float))
-    return max(0.0, float(sd["p_mp"]))
+        p_mp = np.nan_to_num(np.asarray(sd["p_mp"], dtype=float), nan=0.0, posinf=0.0, neginf=0.0)
+        return np.maximum(0.0, p_mp)
+    p_mp_scalar = float(np.nan_to_num(float(sd["p_mp"]), nan=0.0, posinf=0.0, neginf=0.0))
+    return max(0.0, p_mp_scalar)
 
 
 def _evaluate_dc_ac_stage(
@@ -180,7 +194,7 @@ def run_pv_simulation(
     poa_ground_diff = np.maximum(0.0, poa_ground_diff)
     poa_global_unshaded = poa_beam + poa_sky_diff + poa_ground_diff
 
-    # Incidence Angle Modifier (Martin-Ruiz) applied to beam and weighted diffuse
+    # Incidence Angle Modifier (Martin-Ruiz) for beam, sky-diffuse, and ground-reflected irradiance
     aoi = pvlib.irradiance.aoi(
         surface_tilt=site.surface_tilt_deg,
         surface_azimuth=site.surface_azimuth_deg,
@@ -189,7 +203,16 @@ def run_pv_simulation(
     )
     a_r = 0.16 if module.iam_b0 <= 0.055 else min(0.30, 0.12 + 0.8 * module.iam_b0)
     iam_beam = np.where(aoi < 90.0, pvlib.iam.martin_ruiz(aoi.clip(0.0, 90.0), a_r=a_r), 0.0)
-    iam_diff = float(pvlib.iam.martin_ruiz(60.0, a_r=a_r))
+    iam_front_diff = pvlib.iam.martin_ruiz_diffuse(surface_tilt=site.surface_tilt_deg, a_r=a_r)
+    iam_sky = float(iam_front_diff["sky"])
+    iam_ground = float(iam_front_diff["ground"])
+    iam_rear_diff = pvlib.iam.martin_ruiz_diffuse(
+        surface_tilt=180.0 - site.surface_tilt_deg, a_r=a_r
+    )
+    iam_rear_sky = float(iam_rear_diff["sky"])
+    iam_rear_ground = float(iam_rear_diff["ground"])
+
+    tilt_rad = math.radians(site.surface_tilt_deg)
 
     # 3D near-shading & diffuse Sky-View Factor
     if site.use_3d_shading:
@@ -207,30 +230,46 @@ def run_pv_simulation(
             beam_irradiance_weight=poa_beam,
         )
         beam_factor = 1.0 - shade.beam_shaded_fraction
-        svf_ratio = shade.diffuse_svf / max(1e-6, 0.5 * (1.0 + math.cos(math.radians(site.surface_tilt_deg))))
+        svf_ratio = shade.diffuse_svf / max(1e-6, 0.5 * (1.0 + math.cos(tilt_rad)))
         svf_ratio = min(1.0, max(0.2, svf_ratio))
         diffuse_svf = shade.diffuse_svf
         rear_vf = shade.rear_view_factor
     else:
         beam_factor = np.ones_like(poa_beam)
         svf_ratio = 1.0
-        diffuse_svf = 0.5 * (1.0 + math.cos(math.radians(site.surface_tilt_deg)))
-        rear_vf = 0.15
+        diffuse_svf = 0.5 * (1.0 + math.cos(tilt_rad))
+        rear_vf = compute_rear_ground_view_factor(site.surface_tilt_deg, site.gcr)
 
     # Step-by-step irradiance accounting for clean waterfall
     poa_after_shade = poa_beam * beam_factor + poa_sky_diff * svf_ratio + poa_ground_diff
-    poa_after_iam = poa_beam * beam_factor * iam_beam + (poa_sky_diff * svf_ratio + poa_ground_diff) * iam_diff
+    poa_after_iam = (
+        poa_beam * beam_factor * iam_beam
+        + poa_sky_diff * svf_ratio * iam_sky
+        + poa_ground_diff * iam_ground
+    )
     soil_factor = 1.0 - site.soiling_loss_frac
     poa_front_eff = poa_after_iam * soil_factor
 
-    # Rear-side bifacial gain (ground-reflected GHI + diffuse sky spill behind row)
+    # Rear-side bifacial irradiance: ground-reflected GHI + row-obstructed rear sky-diffuse
     ghi_arr = np.maximum(0.0, weather["ghi"].to_numpy(dtype=float))
-    rear_irrad = ghi_arr * albedo_eff * rear_vf * (1.0 - 0.35 * site.gcr) * iam_diff * soil_factor
+    dhi_arr = np.maximum(0.0, weather["dhi"].to_numpy(dtype=float))
+    row_shade_factor = max(0.25, 1.0 - 0.35 * site.gcr)
+    rear_ground_irrad = ghi_arr * albedo_eff * rear_vf * row_shade_factor * iam_rear_ground * soil_factor
+    gcr_eff = max(0.0, float(site.gcr))
+    rear_row_block_rad = math.atan2(
+        0.5 * gcr_eff * math.sin(tilt_rad),
+        1.0 + 0.5 * gcr_eff * math.cos(tilt_rad),
+    )
+    rear_sky_vf = 0.5 * (1.0 - math.cos(max(0.0, tilt_rad - rear_row_block_rad)))
+    rear_sky_irrad = dhi_arr * rear_sky_vf * iam_rear_sky * soil_factor
+    rear_irrad = rear_ground_irrad + rear_sky_irrad
     bifi_eff_added = rear_irrad * module.bifaciality_factor
     eff_irrad = np.maximum(0.0, poa_front_eff + bifi_eff_added)
 
-    # Cell temperature from selected mounting mode (open_rack | convective_land | floating_pv)
-    poa_for_temp = pd.Series(poa_after_shade + rear_irrad, index=times)
+    # Cell temperature from selected mounting mode (open_rack | convective_land | floating_pv | cfd_*)
+    # Only bifacial modules transmit rear optical irradiance into the cells; monofacial backsheets are
+    # already accounted for by the Faiman / CFD thermal exchange coefficients.
+    poa_for_temp = pd.Series(poa_after_shade + bifi_eff_added, index=times)
     t_cell = compute_cell_temperature(
         poa_global=poa_for_temp,
         temp_air=weather["temp_air"],
@@ -341,10 +380,18 @@ def run_pv_from_measured_poa(
         solar_zenith=solpos["apparent_zenith"],
         solar_azimuth=solpos["azimuth"],
     )
+    aoi_arr = np.nan_to_num(aoi.to_numpy(dtype=float), nan=90.0)
+    zenith_arr = np.nan_to_num(solpos["apparent_zenith"].to_numpy(dtype=float), nan=90.0)
     a_r = 0.16 if module.iam_b0 <= 0.055 else min(0.30, 0.12 + 0.8 * module.iam_b0)
-    iam_beam = np.where(aoi < 90.0, pvlib.iam.martin_ruiz(aoi.clip(0.0, 90.0), a_r=a_r), 0.0)
-    iam_diff = float(pvlib.iam.martin_ruiz(60.0, a_r=a_r))
-    iam_eff = np.where(solpos["apparent_zenith"] < 87.0, 0.85 * iam_beam + 0.15 * iam_diff, iam_diff)
+    iam_beam = np.where(aoi_arr < 90.0, pvlib.iam.martin_ruiz(np.clip(aoi_arr, 0.0, 90.0), a_r=a_r), 0.0)
+    iam_front_diff = pvlib.iam.martin_ruiz_diffuse(surface_tilt=site.surface_tilt_deg, a_r=a_r)
+    iam_sky = float(iam_front_diff["sky"])
+    beam_weight = np.where(
+        (zenith_arr < 87.0) & (aoi_arr < 90.0),
+        0.85 * np.clip((90.0 - aoi_arr) / 5.0, 0.0, 1.0),
+        0.0,
+    )
+    iam_eff = beam_weight * iam_beam + (1.0 - beam_weight) * iam_sky
 
     poa_clean = np.maximum(0.0, np.nan_to_num(poa_global, nan=0.0))
     eff_irrad = poa_clean * iam_eff * (1.0 - site.soiling_loss_frac)
