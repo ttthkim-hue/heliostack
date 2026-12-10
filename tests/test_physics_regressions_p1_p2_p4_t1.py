@@ -370,7 +370,6 @@ def test_p2_tilt_dependent_ground_vs_sky_diffuse_iam() -> None:
         airmass=airmass,
         albedo=site_base.albedo,
         model="perez",
-        diffuse_components=True,
     )
     sun_up = elevation.to_numpy(dtype=float) > 0.0
     poa_beam = np.maximum(0.0, np.where(sun_up, np.nan_to_num(poa["poa_direct"].to_numpy(dtype=float), nan=0.0), 0.0))

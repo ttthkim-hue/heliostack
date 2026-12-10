@@ -191,7 +191,6 @@ def run_pv_simulation(
         airmass=airmass,
         albedo=albedo_eff,
         model="perez",
-        diffuse_components=True,
     )
 
     sun_up = elevation.to_numpy(dtype=float) > 0.0
