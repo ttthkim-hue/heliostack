@@ -12,9 +12,9 @@
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--5047--7501-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0009-0003-5047-7501)
 
 **Local-first, deterministic open-source solar PV & `LiFePO4` battery storage workbench (`AGPL-3.0-or-later`) with `RO-Crate 1.1` + `SHA-256` reproducibility and European negative-price benchmarking—freeing distributed energy engineering from closed commercial silos (`PVsyst`, `PV*SOL`, `HOMER Pro`, `HelioScope`).**  
-`RO-Crate 1.1` + `SHA-256` audit bundles · Clean-room `.PAN`/`.OND` checks · 8,760-hr HiGHS `LiFePO4` dispatch · `CC BY 4.0` EU negative-price fixtures (`DE-LU`/`NL`) · Copernicus DEM alpine horizon · Offline browser execution · Optional OpenFOAM 14 thermal research extension.
+`RO-Crate 1.1` + `SHA-256` audit bundles · Clean-room `.PAN`/`.OND` checks · 8,760-hr HiGHS `LiFePO4` export-cap LP · `CC BY 4.0` EU negative-price fixtures (`DE-LU`/`NL`, full MILP in Phase 1 M3) · Copernicus DEM alpine horizon · Offline browser execution · Optional OpenFOAM 14 thermal research extension.
 
-Built as public digital infrastructure for the Open Internet Stack, `HelioStack` runs strictly local-first on standard CPUs or client-side in the browser with zero backend telemetry, vendor lock-in, or runtime generative AI. Every simulation emits a byte-deterministic `RO-Crate 1.1` + `SHA-256` provenance bundle under pure `AGPL-3.0-or-later` commons licensing so citizens, researchers, and peer reviewers can independently archive and verify results offline (Concept DOI [`10.5281/zenodo.24491739`](https://doi.org/10.5281/zenodo.24491739); `v0.3.2` archival snapshot [`10.5281/zenodo.24491741`](https://doi.org/10.5281/zenodo.24491741)).
+Built as public digital infrastructure for the Open Internet Stack, `HelioStack` runs strictly local-first on standard CPUs or client-side in the browser with zero backend telemetry, vendor lock-in, or runtime generative AI. Every simulation emits a byte-deterministic `RO-Crate 1.1` + `SHA-256` provenance bundle under pure `AGPL-3.0-or-later` commons licensing so citizens, researchers, and peer reviewers can independently archive and verify results offline (Concept DOI [`10.5281/zenodo.24491739`](https://doi.org/10.5281/zenodo.24491739)).
 
 ```bash
 pip install heliostack
@@ -24,7 +24,7 @@ pip install heliostack
 
 ![HelioStack v0.3.5 Verified Benchmarks — Copernicus Alps, EU Cyprus, US DOE PVDAQ #2107 & OpenFOAM 14](https://raw.githubusercontent.com/ttthkim-hue/heliostack/main/docs/assets/heliostack_hero_validation.svg)
 
-> **Phase 1 Core Focus (`v0.4` -> `v1.0`):** Lightweight, reproducible Open Internet Stack building blocks runnable offline on standard laptops—`RO-Crate 1.1` + `SHA-256` provenance, local-first CLI & browser execution (default 2.5D engine runs 100% offline; optional WebGL 3D module via jsDelivr scheduled for local self-hosting in Phase 1 M2), and European negative-price `HiGHS` MILP verification (pinned `CC BY 4.0` `DE-LU` `-135.45 EUR/MWh` & `NL` `-200.00 EUR/MWh` stress vectors from Bundesnetzagentur SMARD / Fraunhofer ISE Energy-Charts). Heavy 3D CAD and full 3D multi-row OpenFOAM CHT are explicitly scoped as an optional **Phase 2** research extension (see [`docs/ROADMAP.md`](https://github.com/ttthkim-hue/heliostack/blob/main/docs/ROADMAP.md)).
+> **Phase 1 Core Focus (`v0.4` -> `v1.0`):** Lightweight, reproducible Open Internet Stack building blocks runnable offline on standard laptops—`RO-Crate 1.1` + `SHA-256` provenance, local-first CLI & browser execution (default 2.5D engine runs 100% offline; optional WebGL 3D module via jsDelivr scheduled for local self-hosting in Phase 1 M2), and European negative-price `HiGHS` MILP verification (Phase 1 M3, extending the shipped 8,760-hr HiGHS export-cap LP with pinned `CC BY 4.0` `DE-LU` `-135.45 EUR/MWh` & `NL` `-200.00 EUR/MWh` stress vectors from Bundesnetzagentur SMARD / Fraunhofer ISE Energy-Charts). Heavy 3D CAD and full 3D multi-row OpenFOAM CHT are explicitly scoped as an optional **Phase 2** research extension (see [`docs/ROADMAP.md`](https://github.com/ttthkim-hue/heliostack/blob/main/docs/ROADMAP.md)).
 
 - **Verified Data, CFD & Dual-Continent Telemetry:**
   1. **EU PVGIS v5.3** (`SARAH3` & `ERA5`) hourly TMY & `PVcalc` cross-validation across 4 baseline climates (`POA -0.59%` to `+2.74%`)
@@ -121,12 +121,17 @@ Today, that capability is gated behind Windows-only proprietary binaries (`PVsys
 
 ## Quick Start
 
-```bash
-# Option A: Install from PyPI (recommended) or directly from GitHub tag
-pip install heliostack
-pip install "git+https://github.com/ttthkim-hue/heliostack.git@v0.3.5"
+### Option A — Standalone PyPI Install (CLI & Python API)
 
-# Option B: Editable developer install
+```bash
+pip install heliostack
+heliostack --help
+python -c "import heliostack; print(heliostack.__version__)"
+```
+
+### Option B — Full Repository (Bundled Fixtures, Offline Benchmarks & Local Web Workbench)
+
+```bash
 git clone https://github.com/ttthkim-hue/heliostack.git
 cd heliostack
 pip install -e ".[dev]"
@@ -138,13 +143,9 @@ heliostack validate fixtures/equipment/invalid_module.pan
 # 2. Extract 36-azimuth Copernicus DEM terrain horizon vs EU PVGIS printhorizon
 heliostack horizon --lat 47.2692 --lon 11.4041 --cache-dir fixtures/weather
 
-# 3. Run full Phase 1 + Phase 2 + Phase 3 reproducible benchmarks
+# 3. Run offline unit tests & reproducible benchmarks (incl. CC BY 4.0 EU negative-price fixture)
+pytest -q
 python benchmarks/run_europe_benchmark.py
-python benchmarks/run_phase2_validation.py
-python benchmarks/run_phase3_validation.py
-
-# (Optional in WSL2 / Linux with OpenFOAM 14 installed):
-python openfoam/run_openfoam_pv_sweep.py
 
 # 4. Preview offline interactive Web UI locally
 heliostack serve --dir docs --port 8780
