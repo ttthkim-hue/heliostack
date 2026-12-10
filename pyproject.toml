@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "heliostack"
-version = "0.3.4"
-description = "Deterministic open-source solar PV, 3D ray-cast shading, CFD-informed thermal, and HiGHS LiFePO4 ESS optimization engine with RO-Crate 1.1 audit provenance."
+version = "0.3.5"
+description = "Local-first deterministic solar PV, LiFePO4 BESS optimization, European negative-price benchmarking, and RO-Crate 1.1 provenance workbench."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.10"
@@ -21,6 +21,9 @@ keywords = [
   "pvgis",
   "ro-crate",
   "reproducibility",
+  "local-first",
+  "milp",
+  "highs",
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",

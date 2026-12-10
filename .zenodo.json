@@ -1,6 +1,6 @@
 {
-  "title": "HelioStack: Open-Source Solar PV, 3D Shading, OpenFOAM CFD & LiFePO4 ESS Optimization Workbench",
-  "version": "0.3.4",
+  "title": "HelioStack: Local-First Open Solar PV, LiFePO4 BESS & RO-Crate 1.1 Reproducibility Workbench",
+  "version": "0.3.5",
   "upload_type": "software",
   "license": "AGPL-3.0-or-later",
   "creators": [
