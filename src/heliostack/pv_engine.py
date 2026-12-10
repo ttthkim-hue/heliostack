@@ -21,6 +21,15 @@ _KB_EV = 8.617333262e-5  # eV / K
 _T_REF_K = 298.15
 
 
+def _martin_ruiz_diffuse_pair(surface_tilt: float, a_r: float) -> tuple[float, float]:
+    """Return (iam_sky, iam_ground) across both pvlib <=0.15 (tuple) and >=0.16 (dict)."""
+    res = pvlib.iam.martin_ruiz_diffuse(surface_tilt=surface_tilt, a_r=a_r)
+    if isinstance(res, dict):
+        return float(res["sky"]), float(res["ground"])
+    sky, ground = res
+    return float(sky), float(ground)
+
+
 def derive_pvsyst_single_diode_params(module: PVModuleSpec) -> tuple[float, float]:
     """Derive STC photocurrent I_L_ref and diode saturation current I_o_ref from module specs."""
     v_th = _KB_EV * _T_REF_K
@@ -203,14 +212,10 @@ def run_pv_simulation(
     )
     a_r = 0.16 if module.iam_b0 <= 0.055 else min(0.30, 0.12 + 0.8 * module.iam_b0)
     iam_beam = np.where(aoi < 90.0, pvlib.iam.martin_ruiz(aoi.clip(0.0, 90.0), a_r=a_r), 0.0)
-    iam_front_diff = pvlib.iam.martin_ruiz_diffuse(surface_tilt=site.surface_tilt_deg, a_r=a_r)
-    iam_sky = float(iam_front_diff["sky"])
-    iam_ground = float(iam_front_diff["ground"])
-    iam_rear_diff = pvlib.iam.martin_ruiz_diffuse(
+    iam_sky, iam_ground = _martin_ruiz_diffuse_pair(surface_tilt=site.surface_tilt_deg, a_r=a_r)
+    iam_rear_sky, iam_rear_ground = _martin_ruiz_diffuse_pair(
         surface_tilt=180.0 - site.surface_tilt_deg, a_r=a_r
     )
-    iam_rear_sky = float(iam_rear_diff["sky"])
-    iam_rear_ground = float(iam_rear_diff["ground"])
 
     tilt_rad = math.radians(site.surface_tilt_deg)
 
@@ -384,8 +389,7 @@ def run_pv_from_measured_poa(
     zenith_arr = np.nan_to_num(solpos["apparent_zenith"].to_numpy(dtype=float), nan=90.0)
     a_r = 0.16 if module.iam_b0 <= 0.055 else min(0.30, 0.12 + 0.8 * module.iam_b0)
     iam_beam = np.where(aoi_arr < 90.0, pvlib.iam.martin_ruiz(np.clip(aoi_arr, 0.0, 90.0), a_r=a_r), 0.0)
-    iam_front_diff = pvlib.iam.martin_ruiz_diffuse(surface_tilt=site.surface_tilt_deg, a_r=a_r)
-    iam_sky = float(iam_front_diff["sky"])
+    iam_sky, _ = _martin_ruiz_diffuse_pair(surface_tilt=site.surface_tilt_deg, a_r=a_r)
     beam_weight = np.where(
         (zenith_arr < 87.0) & (aoi_arr < 90.0),
         0.85 * np.clip((90.0 - aoi_arr) / 5.0, 0.0, 1.0),

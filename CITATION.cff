@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use HelioStack in research or engineering workflows, please cite it using the metadata below."
 title: "HelioStack: Open-Source Solar PV, 3D Shading, Thermal, and LiFePO4 ESS Optimization Engine"
-version: "0.3.3"
+version: "0.3.4"
 doi: "10.5281/zenodo.24491739"
 date-released: "2026-12-10"
 license: AGPL-3.0-or-later

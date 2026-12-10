@@ -14,6 +14,7 @@ import pytest
 from heliostack.formats import parse_ond, parse_pan
 from heliostack.models import InverterSpec, PVModuleSpec, SiteConfig
 from heliostack.pv_engine import (
+    _martin_ruiz_diffuse_pair,
     _solve_single_diode_pmp,
     derive_pvsyst_single_diode_params,
     run_pv_from_measured_poa,
@@ -318,9 +319,9 @@ def test_p2_tilt_dependent_ground_vs_sky_diffuse_iam() -> None:
     iam_60 = float(pvlib.iam.martin_ruiz(60.0, a_r=a_r))
 
     for tilt in (20.0, 25.0, 35.0):
-        diff = pvlib.iam.martin_ruiz_diffuse(surface_tilt=tilt, a_r=a_r)
-        assert float(diff["ground"]) < iam_60
-        assert float(diff["ground"]) < float(diff["sky"])
+        sky_val, ground_val = _martin_ruiz_diffuse_pair(surface_tilt=tilt, a_r=a_r)
+        assert ground_val < iam_60
+        assert ground_val < sky_val
 
     # Verify run_pv_simulation uses distinct iam_sky, iam_ground, iam_rear_sky, iam_rear_ground
     weather, _ = load_cached_tmy(AMSTERDAM_CSV)
@@ -377,10 +378,10 @@ def test_p2_tilt_dependent_ground_vs_sky_diffuse_iam() -> None:
     poa_gnd = np.maximum(0.0, np.where(sun_up, np.nan_to_num(poa["poa_ground_diffuse"].to_numpy(dtype=float), nan=0.0), 0.0))
     aoi = pvlib.irradiance.aoi(tilt_deg, 180.0, zenith, azimuth)
     iam_beam = np.where(aoi < 90.0, pvlib.iam.martin_ruiz(aoi.clip(0.0, 90.0), a_r=a_r), 0.0)
-    iam_front = pvlib.iam.martin_ruiz_diffuse(surface_tilt=tilt_deg, a_r=a_r)
-    iam_rear = pvlib.iam.martin_ruiz_diffuse(surface_tilt=180.0 - tilt_deg, a_r=a_r)
+    iam_front_sky, iam_front_gnd = _martin_ruiz_diffuse_pair(surface_tilt=tilt_deg, a_r=a_r)
+    iam_rear_sky, iam_rear_gnd = _martin_ruiz_diffuse_pair(surface_tilt=180.0 - tilt_deg, a_r=a_r)
 
-    front_eff = poa_beam * iam_beam + poa_sky * float(iam_front["sky"]) + poa_gnd * float(iam_front["ground"])
+    front_eff = poa_beam * iam_beam + poa_sky * iam_front_sky + poa_gnd * iam_front_gnd
     ghi_arr = np.maximum(0.0, weather_week["ghi"].to_numpy(dtype=float))
     dhi_arr = np.maximum(0.0, weather_week["dhi"].to_numpy(dtype=float))
     rear_vf = compute_rear_ground_view_factor(tilt_deg, site_base.gcr)
@@ -389,8 +390,8 @@ def test_p2_tilt_dependent_ground_vs_sky_diffuse_iam() -> None:
     rear_row_block = math.atan2(0.5 * site_base.gcr * math.sin(tilt_rad), 1.0 + 0.5 * site_base.gcr * math.cos(tilt_rad))
     rear_sky_vf = 0.5 * (1.0 - math.cos(max(0.0, tilt_rad - rear_row_block)))
     rear_irrad = (
-        ghi_arr * site_base.albedo * rear_vf * row_shade_factor * float(iam_rear["ground"])
-        + dhi_arr * rear_sky_vf * float(iam_rear["sky"])
+        ghi_arr * site_base.albedo * rear_vf * row_shade_factor * iam_rear_gnd
+        + dhi_arr * rear_sky_vf * iam_rear_sky
     )
     expected_eff_kwh_m2 = float(np.sum(front_eff + rear_irrad * mod.bifaciality_factor)) / 1000.0
     assert wf_bifi.poa_effective_kwh_m2 == pytest.approx(expected_eff_kwh_m2, abs=0.02)
