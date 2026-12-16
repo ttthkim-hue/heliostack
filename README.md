@@ -14,7 +14,7 @@
 **Local-first, deterministic open-source solar PV & `LiFePO4` battery storage workbench (`AGPL-3.0-or-later`) with `RO-Crate 1.1` + `SHA-256` reproducibility and European negative-price benchmarking—freeing distributed energy engineering from closed commercial silos (`PVsyst`, `PV*SOL`, `HOMER Pro`, `HelioScope`).**  
 `RO-Crate 1.1` + `SHA-256` audit bundles · Clean-room `.PAN`/`.OND` checks · 8,760-hr HiGHS `LiFePO4` export-cap LP · `CC BY 4.0` EU negative-price fixtures (`DE-LU`/`NL`, full MILP in Phase 1 M3) · Copernicus DEM alpine horizon · Offline browser execution · Optional OpenFOAM 14 thermal research extension.
 
-Built as public digital infrastructure for the Open Internet Stack, `HelioStack` runs strictly local-first on standard CPUs or client-side in the browser with zero backend telemetry, vendor lock-in, or runtime generative AI. Every simulation emits a byte-deterministic `RO-Crate 1.1` + `SHA-256` provenance bundle under pure `AGPL-3.0-or-later` commons licensing so citizens, researchers, and peer reviewers can independently archive and verify results offline (Concept DOI [`10.5281/zenodo.24491739`](https://doi.org/10.5281/zenodo.24491739)).
+Built as public digital infrastructure for the Open Internet Stack, `HelioStack` runs strictly local-first on standard CPUs or client-side in the browser with zero backend telemetry, vendor lock-in, or runtime generative AI. Every simulation emits a byte-deterministic `RO-Crate 1.1` + `SHA-256` provenance bundle under `AGPL-3.0-or-later` licensing so citizens, researchers, and peer reviewers can independently archive and verify results offline (Concept DOI [`10.5281/zenodo.24491739`](https://doi.org/10.5281/zenodo.24491739)).
 
 ```bash
 pip install heliostack
@@ -185,7 +185,14 @@ pytest tests/test_acceptance_benchmarks.py tests/test_physics_regressions_p1_p2_
 
 ## License & Academic Openness (`AGPL-3.0-or-later`)
 
-`HelioStack` is 100% open source under the **GNU Affero General Public License v3.0 or later ([`LICENSE`](https://github.com/ttthkim-hue/heliostack/blob/main/LICENSE))**:
+`HelioStack`'s open-source core remains permanently licensed under the **GNU Affero General Public License v3.0 or later ([`LICENSE`](https://github.com/ttthkim-hue/heliostack/blob/main/LICENSE))**:
 - **Permanent Free Use for Citizens, Graduate Students, Researchers & Open Energy Communities:** Run simulations, couple OpenFOAM CFD cases, audit `.PAN`/`.OND` inputs, and host open community/academic web tools freely with full source inspection and reproducibility.
-- **Anti-Enclosure Guarantee:** Hosted SaaS or commercial forks exposing modified solvers over a network must contribute their modifications back under `AGPL-3.0-or-later`, preventing closed proprietary enclosure of public energy engineering infrastructure.
-- **Pure Commons Licensing (No CLA, No Proprietary Dual-Licensing):** `HelioStack` is permanently and exclusively licensed under `AGPL-3.0-or-later` on an inbound=outbound basis. No Contributor License Agreement (CLA) is required, and no proprietary or closed-source dual-licensing exception is offered.
+- **Anti-Enclosure Guarantee:** Hosted SaaS or commercial forks exposing modified `AGPL-3.0-or-later` solvers over a network must contribute their modifications back under `AGPL-3.0-or-later`, preventing closed proprietary enclosure of public energy engineering infrastructure.
+- **Inbound=Outbound Core Contributions (No CLA):** Community contributions to the open-source core are licensed under `AGPL-3.0-or-later` with no Contributor License Agreement (CLA) required.
+
+## Commercial Dual-License & Hosted API
+
+Organizations requiring closed-source embedding without `AGPL-3.0-or-later` network copyleft obligations, or managed hosted API access, may contact the copyright holder (`ttthkim@gmail.com` · [`@ttthkim-hue`](https://github.com/ttthkim-hue)) for a separate commercial dual-license covering copyright-holder-owned code (including optional Paddle / RapidAPI-billed keys or enterprise engineering agreements).
+
+- **Reference API Gateway ([`commercial_api/app.py`](https://github.com/ttthkim-hue/heliostack/blob/main/commercial_api/app.py)):** Lightweight deterministic wrapper exposing `GET /health` and `POST /v1/simulate` when optional `fastapi` and `pydantic` are installed (the pure-stdlib core remains importable without them). It provides an `X-License-Key` header gate, a 3-failure / `60 s` circuit breaker for optional live weather fetchers with local TMY cache and deterministic latitude fallback, rapid screening yield and BESS recovery estimates (`PR = 0.865`), and a `SHA-256` request provenance digest. For full 8,760-hour `HiGHS` LP dispatch and `RO-Crate 1.1` audit bundles, use the `AGPL-3.0-or-later` `heliostack` package.
+- **Key Configuration:** Set comma-separated keys via `HELIOSTACK_COMMERCIAL_KEYS` in any deployed environment; do not leave the default local smoke-test key (`hs-comm-demo`) active in production.
