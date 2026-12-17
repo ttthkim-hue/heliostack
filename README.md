@@ -196,3 +196,8 @@ Organizations requiring closed-source embedding without `AGPL-3.0-or-later` netw
 
 - **Reference API Gateway ([`commercial_api/app.py`](https://github.com/ttthkim-hue/heliostack/blob/main/commercial_api/app.py)):** Lightweight deterministic wrapper exposing `GET /health` and `POST /v1/simulate` when optional `fastapi` and `pydantic` are installed (the pure-stdlib core remains importable without them). It provides an `X-License-Key` header gate, a 3-failure / `60 s` circuit breaker for optional live weather fetchers with local TMY cache and deterministic latitude fallback, rapid screening yield and BESS recovery estimates (`PR = 0.865`), and a `SHA-256` request provenance digest. For full 8,760-hour `HiGHS` LP dispatch and `RO-Crate 1.1` audit bundles, use the `AGPL-3.0-or-later` `heliostack` package.
 - **Key Configuration:** Set comma-separated keys via `HELIOSTACK_COMMERCIAL_KEYS` in any deployed environment; do not leave the default local smoke-test key (`hs-comm-demo`) active in production.
+
+
+## Related Open Compliance & QA Infrastructure
+- **EU CRA / SBOM & Engineering QA Gates:** [`cra-gate`](https://github.com/ttthkim-hue/cra-gate) · [`meshforge-qa-gate`](https://github.com/ttthkim-hue/meshforge-qa-gate) · [Live Browser Validators](https://meshforge-wasm-pseo.pages.dev/)
+- **AgentBill Guard & EU Compliance MCP:** [Glama (Grade B)](https://glama.ai/mcp/servers/ttthkim-hue/p8-revenue-wave-2027) · [mcpservers.org](https://mcpservers.org/servers/ttthkim-hue/p8-revenue-wave-2027)
